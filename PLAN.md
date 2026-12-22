@@ -230,22 +230,23 @@ When the developer, sponsor or a related entity holds units, the tool asks how m
 | Category | Counted in single-entity %? |
 |---|---|
 | **Vacant and for sale** (actively marketed) | No |
-| Held as **market-rate rentals** | **Yes. Only these count** |
-| **Rent-controlled or rent-stabilized** | No |
-| **Non-evict**: occupied by protected tenants who can't be removed | No |
+| Held as **market-rate rentals** | **Yes** |
+| **Rent-controlled or rent-stabilized**, without non-eviction protection | **Yes** |
+| **Non-evict**: under non-eviction rent regulation, so the tenant can't be removed | No |
 
-**Calculation shown:** "Developer market-rate rentals 6 ÷ 40 total units = 15%. Limit: Fannie 20%, Freddie 25% (21+ units)." Smaller projects use the unit-count limits: 2 units for 5–10 units in a master association, or for 11–20 units.
+**Calculation shown:** "Developer units that count: 4 market-rate + 2 rent-stabilized = 6 ÷ 40 total units = 15%. Limit: Fannie 20%, Freddie 25% (21+ units)." Smaller projects use the unit-count limits: 2 units for 5–10 units in a master association, or for 11–20 units.
 
 | Situation | Result |
 |---|---|
-| Market-rate rentals are over the limit | Red flag. The lender may ask for the developer's unit list and the leases (from the HOA / management company) |
+| Units that count are over the limit | Red flag. The lender may ask for the developer's unit list and the leases (from the HOA / management company) |
 | The developer holds units but the split isn't known | Needs more information. "Ask the HOA or management company how many developer-held units are for sale, market-rate rentals, rent-controlled or stabilized, or non-evict." |
-| Rent-controlled, stabilized or non-evict units exist | Note: "Not counted toward the single-entity limit. The lender may still ask for a list of these units and their status." |
+| Rent-controlled or stabilized units exist, but it isn't known whether they have non-eviction protection | Needs more information. The percentage is shown both ways |
+| Non-evict units exist | Note: "Not counted toward the single-entity limit. The lender may still ask for a list of these units and their status." |
 | The breakdown doesn't add up to the developer's total units | Note, the same as the occupancy tally check. Editable in the Information used panel |
 
 Any other single owner (investor, partnership, company) counts with all of its units.
 
-**What the guides say** (Fannie B4-2.1-03, Freddie 5701.3(j)): vacant units being marketed for sale, and affordable-housing units, including those under non-eviction rent regulation, may be left out. Leased units otherwise count. See open item 1.
+**What the guides say** (Fannie B4-2.1-03, Freddie 5701.3(j)): vacant units being marketed for sale, and affordable-housing units, including those under non-eviction rent regulation, may be left out. Leased units otherwise count.
 
 The Fannie 80% established exception (developer rentals ≤20%, dues current, no special assessments) uses the same developer-rental answers.
 
@@ -311,7 +312,7 @@ The reserve check (10% of the budget, and Freddie's 15% from 01/04/2027 on the W
 
 How this ties to the reserve rules: both agencies require **10% reserves** in the budget. The percentage is the **budgeted reserve allocation ÷ annual budgeted assessment income**. Both guides allow some income to be left out, such as special assessments and utilities collected from owners. Both (Fannie B4-2.2-01, Freddie 5701.5) also accept a reserve study from the last 3 years (36 months) in place of the percentage, but only if the budget includes the study's highest recommended contribution. So if the budget is under 10% and the study is too old, or the budget contributes less than it recommends, the reserve rule raises its own red flag. The age of the study alone is never the red flag.
 
-Freddie's minimum rises to 15% for applications received on or after January 4, 2027. See open item 2.
+Freddie's minimum rises to 15% for applications received on or after January 4, 2027. See open item 1.
 
 ### Critical repairs and special assessments
 
@@ -632,10 +633,7 @@ site so documents can be read in the browser. It will be hosted on GitHub Pages.
 
 ## Open items
 
-1. **Rent-controlled and rent-stabilized developer units.** The current rule leaves all of them out of the single-entity
-   count. The guides only clearly allow leaving out units in affordable-housing programs, including those under
-   *non-eviction* rent regulation. Confirm how to treat rent-controlled or stabilized units without that protection.
-2. **Freddie Mac's 15% reserve rule** starts January 4, 2027, probably before launch. If so, `rules.yaml` starts with 15%, not
+1. **Freddie Mac's 15% reserve rule** starts January 4, 2027, probably before launch. If so, `rules.yaml` starts with 15%, not
    10%, plus a note that applications received earlier use 10%.
-3. **Commercial parking.** Compare both guides' commercial space tables line by line when writing that rule.
-4. **PERS unit count.** B4-2.2-01 says more than 4 units and B4-2.2-04 says more than 10. The tool uses the stricter one.
+2. **Commercial parking.** Compare both guides' commercial space tables line by line when writing that rule.
+3. **PERS unit count.** B4-2.2-01 says more than 4 units and B4-2.2-04 says more than 10. The tool uses the stricter one.
