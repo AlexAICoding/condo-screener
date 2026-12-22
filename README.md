@@ -4,8 +4,10 @@ A free, rules-based screening tool for condominium projects. It compares project
 Freddie Mac condo project guidelines, points out red flags, and lists what a lender may ask the HOA, its management
 company or its insurance provider for.
 
-**Status: being tested.** Every screen works. The rules still need to be checked against the current guides by the
-project owner.
+**Try it: https://alexaicoding.github.io/condo-screener/**
+
+**Status: being tested.** Every screen works. The rules were compared with the guides online on December 22, 2026,
+using AI. The project owner is still checking them personally, and the About page shows how many are done.
 
 - [PLAN.md](PLAN.md): what the tool will do and how it will be built
 - [RULES-TEMPLATE.md](RULES-TEMPLATE.md): how each guideline rule is written
