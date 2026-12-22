@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Only this site's own files can load, so answers can't be sent anywhere else. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="A free, rules-based tool that points out possible red flags in a condo project and what a lender may ask for.">
   <title>Condo Screener</title>
@@ -16,6 +16,7 @@
   <header class="top">
     <a class="brand" href="#home">Condo Screener</a>
     <nav aria-label="Pages">
+      <a href="#documents">Documents</a>
       <a href="#questions">Questions</a>
       <a href="#results">Results</a>
     </nav>

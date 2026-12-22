@@ -1,6 +1,8 @@
 import { loadAll, loadYaml } from "./data.js";
 import { checkUnanswered, runSamples } from "./run-samples.js";
 import { h } from "./dom.js";
+import { findAnswers } from "./find.js";
+import { readPdf } from "./pdf.js";
 
 const out = document.getElementById("out");
 const report = (title, count, failures) => h("section", { class: "test" },
@@ -8,13 +10,40 @@ const report = (title, count, failures) => h("section", { class: "test" },
   h("p", { class: failures.length ? "level clear" : "level none" }, failures.length ? `${failures.length} need fixing` : `All ${count} passed`),
   failures.length ? h("ul", {}, failures.map((f) => h("li", {}, f))) : null);
 
+// Reads the made-up PDFs and compares what was found with what we expect.
+async function documentTests(engine) {
+  const tests = await loadYaml("samples/document-tests.yaml");
+  const failures = [];
+  const compare = (name, type, doc, want) => {
+    const got = findAnswers(type, doc, tests.today);
+    const list = (x) => [...x].sort().join(", ");
+    const found = got.found.map((f) => `${f.key}=${f.value}`);
+    if (list(found) !== list(want.found)) failures.push(`${name}: found [${list(found)}], expected [${list(want.found)}]`);
+    if (list(got.unclear.map((u) => u.key)) !== list(want.unclear)) failures.push(`${name}: unclear [${list(got.unclear.map((u) => u.key))}], expected [${list(want.unclear)}]`);
+    if (list(got.blankPages) !== list(want.blank_pages || [])) failures.push(`${name}: couldn't read pages [${list(got.blankPages)}]`);
+    // Every value must be one the question accepts.
+    for (const hit of [...got.found, ...got.unclear.flatMap((u) => u.options)]) {
+      const q = engine.question.get(hit.id);
+      const choices = q?.answer_type === "yes_no" ? ["yes", "no"] : q?.choices;
+      if (!q || (choices && !choices.includes(hit.value))) failures.push(`${name}: "${hit.value}" can't be used for "${hit.id}"`);
+    }
+  };
+  for (const t of tests.files) {
+    const response = await fetch(`samples/${t.file}`, { cache: "no-cache" });
+    compare(t.file, t.type, await readPdf(await response.blob()), t);
+  }
+  for (const t of tests.wording) compare(t.name, t.type, { pages: [{ number: 1, lines: t.lines, blank: false }], fields: {} }, t);
+  return { count: tests.files.length + tests.wording.length, failures };
+}
+
 try {
   const [{ data, problems, engine }, samples] = await Promise.all([loadAll(), loadYaml("samples/test-projects.yaml")]);
   const parts = [report("Rules files", data.rules.length + data.questions.length, problems)];
   if (engine) {
     const a = runSamples(engine, samples);
     const b = checkUnanswered(engine, data.questions, samples);
-    parts.push(report("Made-up projects", a.count, a.failures), report("Unanswered questions never pass", b.count, b.failures));
+    const c = await documentTests(engine);
+    parts.push(report("Made-up projects", a.count, a.failures), report("Unanswered questions never pass", b.count, b.failures), report("Reading documents", c.count, c.failures));
   }
   out.replaceChildren(...parts);
 } catch (e) {

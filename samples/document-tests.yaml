@@ -1,0 +1,87 @@
+# Made-up documents and what the tool should find in them. None of these are real.
+# "found" is the exact list of answers. "unclear" lists the ones with more than one possible answer.
+
+today: "2026-12-22"
+
+files:
+  - file: "sample-form-1076.pdf"
+    type: "questionnaire"
+    found: ["form_type=Form 1076", "resale_restrictions=yes", "project_complete=yes", "more_phases=no", "owners_control_hoa=yes", "units_late_60=4", "lender_owes_unpaid_dues=none", "hoa_litigation=no", "total_units=60", "units_sold=55", "units_owner_occupied=35", "units_second_home=5", "units_investor=15", "units_hoa_owned=0", "units_developer_owned=5", "developer_market_rentals=3", "developer_rent_regulated=0", "largest_other_owner=4", "owners_own_amenities=yes", "commercial_space=no", "flood_zone=no", "financial_controls=yes", "form_dated=yes", "form_date=2026-10-15", "recent_inspection=yes", "inspection_critical=yes", "code_violations=no", "expected_violations=no", "maintenance_funding_plan=yes", "maintenance_schedule=no", "reserve_study=yes", "reserve_balance=185000", "special_assessments=yes", "special assessment/0/sa_status=being collected", "special assessment/0/sa_purpose=Balcony repairs", "special assessment/0/sa_original_amount=90000", "special assessment/1/sa_status=planned", "special assessment/1/sa_purpose=New elevator", "special assessment/1/sa_original_amount=120000", "hoa_loan=no", "form_addendum=yes"]
+    unclear: []
+  - file: "sample-other-questionnaire.pdf"
+    type: "questionnaire"
+    found: ["total_units=48", "units_sold=48", "units_owner_occupied=30", "units_second_home=6", "units_investor=12", "units_late_60=5", "form_date=2026-04-02", "form_dated=yes"]
+    unclear: []
+  - file: "sample-budget.pdf"
+    type: "budget"
+    found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes", "budget_adopted=adopted", "budget_dues_income=240000", "budget_total_income=241200", "budget_reserves=36000"]
+    unclear: []
+  - file: "sample-budget-unclear.pdf"
+    type: "budget"
+    found: ["budget_period=fiscal year", "budget_start=2026-07-01", "budget_end=2027-06-30", "budget_shows_both=yes", "budget_adopted=proposed or draft"]
+    unclear: ["budget_dues_income", "budget_total_income", "budget_reserves"]
+  - file: "sample-insurance.pdf"
+    type: "insurance"
+    found: ["master_policy_start=2026-06-01", "master_policy_end=2027-06-01", "master_coverage=20000000", "replacement_proof=GRC or ERC", "special_form=yes", "largest_deductible=25000", "unit_deductible=10000", "liability_separation=yes", "liability_limit=1000000", "fidelity_amount=50000"]
+    unclear: []
+  - file: "sample-reserve-study.pdf"
+    type: "study"
+    found: ["reserve_study=yes", "study_date=2024-03-15", "study_recommended=42000"]
+    unclear: []
+  - file: "sample-flood.pdf"
+    type: "flood"
+    found: ["flood_policy=yes", "flood_coverage=8000000", "flood_deductible=10000", "flood_building_cost=10000000", "flood_building_units=50"]
+    unclear: []
+  - file: "sample-scan.pdf"
+    type: "budget"
+    found: []
+    unclear: []
+    blank_pages: [1]
+
+# Tricky wording, one page of text at a time.
+wording:
+  - name: "Words that say no"
+    type: "budget"
+    lines: ["There are no special assessments.", "This budget has not been approved by the board."]
+    found: []
+    unclear: []
+  - name: "A monthly amount is not a yearly one"
+    type: "budget"
+    lines: ["Monthly reserve contribution   $3,000", "Annual reserve contribution   $36,000"]
+    found: ["budget_reserves=36000"]
+    unclear: []
+  - name: "Percentages and dates are not amounts"
+    type: "insurance"
+    lines: ["Wind deductible   5%", "Employee theft   $75,000   effective 06/01/2026"]
+    found: ["fidelity_amount=75000"]
+    unclear: []
+  - name: "Two buildings"
+    type: "insurance"
+    lines: ["Building limit   $4,000,000", "Building limit   $6,000,000"]
+    found: []
+    unclear: ["master_coverage"]
+  - name: "Excluded coverage"
+    type: "insurance"
+    lines: ["Guaranteed replacement cost is excluded."]
+    found: []
+    unclear: []
+  - name: "Two years in one budget title"
+    type: "budget"
+    lines: ["2025 Actual and 2026 Budget"]
+    found: ["budget_period=calendar year"]
+    unclear: ["budget_year"]
+  - name: "Dates that don't exist"
+    type: "study"
+    lines: ["Report date: 13/45/2024"]
+    found: []
+    unclear: []
+  - name: "Estoppel letter"
+    type: "questionnaire"
+    lines: ["ESTOPPEL CERTIFICATE", "Total units   30"]
+    found: ["form_type=estoppel letter", "total_units=30"]
+    unclear: []
+  - name: "Flat copy of Form 1076"
+    type: "questionnaire"
+    lines: ["Fannie Mae Form 1076/Freddie Mac Form 476", "Total number of units   120   40"]
+    found: ["form_type=Form 1076", "form_addendum=no"]
+    unclear: ["total_units"]

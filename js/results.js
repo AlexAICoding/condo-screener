@@ -2,6 +2,7 @@
 import { h } from "./dom.js";
 import { AGENCIES, LISTS } from "./engine.js";
 import { loadedDisclosure } from "./home.js";
+import { forgetDocuments } from "./documents.js";
 import { field } from "./field.js";
 import { answerText, date, mathLines } from "./format.js";
 import { clearAll, differences, DONT_KNOW, itemTitle, originOf, progress, setOrigin, shownSections, slots, state, update } from "./state.js";
@@ -71,6 +72,7 @@ function draw(page, changes) {
 function startOver() {
   if (!confirm("Erase every answer and start over?")) return;
   clearAll();
+  forgetDocuments();
   location.hash = "#questions";
 }
 
@@ -161,7 +163,7 @@ function allChecks() {
 function informationUsed(edited) {
   const groups = shownSections().map((s) => ({ name: s.name, rows: slots(s) }));
   return h("section", { class: "panel info" }, h("h2", {}, "Information used"),
-    h("p", {}, "The results are based on these answers. If one is wrong, edit it here, then choose Re-evaluate."),
+    h("p", {}, "The results are based on these answers. If one is wrong, edit it here, then choose Re-evaluate. You can also ", h("a", { href: "#documents" }, "add or replace a document"), "."),
     groups.map((g) => {
       const open = g.rows.some((s) => s.set[s.q.id] === undefined) ? null : "All answered";
       return h("details", {}, h("summary", {}, g.name, h("span", { class: "count" }, open || `${progress(g.rows).done} of ${g.rows.length} answered`)),

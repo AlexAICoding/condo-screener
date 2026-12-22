@@ -1,5 +1,6 @@
 import { loadAll } from "./data.js";
 import { h } from "./dom.js";
+import { documentsPage } from "./documents.js";
 import { homePage } from "./home.js";
 import { questionsPage } from "./questions.js";
 import { resultsPage } from "./results.js";
@@ -32,7 +33,7 @@ async function start() {
 function show(moveFocus) {
   const [page, part] = location.hash.slice(1).split("/");
   if (page === "main") return;
-  const view = { questions: () => questionsPage(decodeURIComponent(part || "")), results: resultsPage }[page] || homePage;
+  const view = { documents: documentsPage, questions: () => questionsPage(decodeURIComponent(part || "")), results: resultsPage }[page] || homePage;
   document.querySelectorAll(".top nav a").forEach((a) => {
     if (a.getAttribute("href") === `#${page}`) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");

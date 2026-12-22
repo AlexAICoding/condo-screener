@@ -4,14 +4,21 @@ A free, rules-based screening tool for condominium projects. It compares project
 Freddie Mac condo project guidelines, points out red flags, and lists what a lender may ask the HOA, its management
 company or its insurance provider for.
 
-**Status: in progress.** The questionnaire, rule checks and results page work with typed answers.
-Reading documents comes next. The rules still need to be checked against the current guides by the project owner.
+**Status: in progress.** The questionnaire, document reading, rule checks and results page work.
+The rules still need to be checked against the current guides by the project owner.
 
 - [PLAN.md](PLAN.md): what the tool will do and how it will be built
 - [RULES-TEMPLATE.md](RULES-TEMPLATE.md): how each guideline rule is written
 - [rules.yaml](rules.yaml): the guideline checks, with their guide sections
 - [questions.yaml](questions.yaml): the questions the tool asks
 - [samples/test-projects.yaml](samples/test-projects.yaml): made-up projects used to test the rules
+- [samples/document-tests.yaml](samples/document-tests.yaml): made-up PDFs used to test document reading
+
+## Reading documents
+
+The tool can look for answers in PDFs of the condo questionnaire, budget, reserve study, and insurance. It uses fixed
+search patterns, not AI, and the user checks every answer before it is used. Scans, photos and handwriting can't be
+read. PDFs are opened by [PDF.js](vendor/pdfjs/) (version 6.5.438, Apache 2.0 license), which is stored in this repository.
 
 ## Opening it on your own computer
 
@@ -37,5 +44,5 @@ This is an independent project. It is not affiliated with or endorsed by Fannie 
 
 ## Privacy
 
-This repository contains no real loan, borrower or project data. All examples are made up. Answers stay in
-the user's own browser. They are not saved or sent anywhere, and closing the page erases them.
+This repository contains no real loan, borrower or project data. All examples are made up. Answers and documents
+stay in the user's own browser. They are not saved or sent anywhere, and closing the page erases them.

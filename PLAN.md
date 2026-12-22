@@ -614,7 +614,7 @@ The results page has an **Information used** section, grouped by document: Quest
 
 - **Edit:** each value has an Edit button. A changed value is marked **"Edited by you"** and shows the original, so errors in what the app read are visible.
 - **Re-evaluate button:**
-  1. Reads all uploaded documents again. This also picks up any document added or replaced from the results page ("Add / replace document").
+  1. Uses every document added so far. Each one is read when it is added or replaced, and the results page links to that screen.
   2. **Keeps every value the user edited or typed.** Re-reading never overwrites a user's correction.
   3. Re-runs every rule for Fannie and Freddie and updates the results, flags, lender requests and fidelity calculation.
   4. Shows what changed, e.g. "2 results changed: Fidelity coverage is now 'No red flag'."
@@ -659,6 +659,8 @@ site so documents can be read in the browser. It will be hosted on GitHub Pages.
 |---|---|
 | `index.html`, `styles.css`, `js/app.js` | The screens |
 | `js/engine.js`, `js/expression.js` | Work out the project type and run every rule |
+| `js/documents.js`, `js/pdf.js`, `js/find.js` | Read PDFs, look for answers in them, and let the user check each one |
+| `vendor/pdfjs/` | PDF.js, the free PDF reader stored with the site |
 | `js/yaml.js`, `js/check-files.js` | Read the data files, and point out mistakes in them by name or line |
 | `tests.html` | Runs the made-up projects. Open it after changing a rule |
 
