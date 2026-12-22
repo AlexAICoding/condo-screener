@@ -165,6 +165,8 @@ Questions live in `questions.yaml`. Each is written once, and many rules can use
 
 Every question automatically gets a "Don't know" choice.
 
+Add `label: "Total units"`, a short name, to any question that `show_math` uses. The results show it next to the number.
+
 Add `ask_when` to ask a question only in some cases, such as `ask_when: "unit_styles == 'mix'"`. A question that isn't
 asked doesn't count as unanswered, and a number that isn't asked for counts as 0.
 

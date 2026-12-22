@@ -10,10 +10,10 @@ export async function loadYaml(file) {
 }
 
 export async function loadAll() {
-  const [questions, calculations, projectTypes, rules, guides] = await Promise.all(
-    ["questions.yaml", "calculations.yaml", "project-types.yaml", "rules.yaml", "guides.yaml"].map(loadYaml),
+  const [questions, calculations, projectTypes, rules, guides, requests] = await Promise.all(
+    ["questions.yaml", "calculations.yaml", "project-types.yaml", "rules.yaml", "guides.yaml", "standard-requests.yaml"].map(loadYaml),
   );
-  const data = { questions, calculations, projectTypes, rules, guides };
+  const data = { questions, calculations, projectTypes, rules, guides, requests };
   const problems = checkFiles(data);
   return { data, problems, engine: problems.length ? null : createEngine(data) };
 }

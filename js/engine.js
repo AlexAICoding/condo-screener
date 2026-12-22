@@ -212,5 +212,7 @@ export function createEngine({ questions, calculations, projectTypes, rules }) {
     return need;
   }
 
-  return { screen, neededQuestions, questionsIn, question };
+  const holds = (source, values, today) => reader(values, today).sure(source);
+
+  return { screen, neededQuestions, questionsIn, question, holds };
 }
