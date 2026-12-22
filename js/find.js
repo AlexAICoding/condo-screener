@@ -1,13 +1,14 @@
 // Looks for answers in a document with fixed search patterns. No AI: it only recognizes the wording listed here.
 // Anything it isn't sure about is left for the user.
 import { shiftMonths } from "./expression.js";
+import { BOXES, FOOTER } from "./form-1076-map.js";
 
 export const DOCUMENTS = [
-  { type: "questionnaire", name: "Condo questionnaire", help: "Form 1076 works best, especially if it was filled in on a computer." },
-  { type: "budget", name: "HOA budget", help: "The current year's budget, showing income and expenses." },
-  { type: "study", name: "Reserve study", help: "The full study or its latest update." },
-  { type: "insurance", name: "Master insurance", help: "The certificate or declarations pages for property, liability and fidelity." },
-  { type: "flood", name: "Flood policy", help: "Only if the building is in a flood zone." },
+  { type: "questionnaire", name: "Condo questionnaire" },
+  { type: "budget", name: "HOA budget" },
+  { type: "study", name: "Reserve study" },
+  { type: "insurance", name: "Master insurance" },
+  { type: "flood", name: "Flood policy" },
 ];
 
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
@@ -61,15 +62,15 @@ const PATTERNS = {
     { id: "budget_total_income", kind: "money", yearly: true, before: /total (?:operating )?(?:income|revenues?)/i },
     { id: "budget_adopted", says: "proposed or draft", when: /\b(?:proposed|draft)\b(?=.*budget)|budget.*\b(?:proposed|draft)\b/i },
     { id: "budget_adopted", says: "adopted", when: /\b(?:adopted|approved)\b(?=.*(?:budget|board))|(?:budget|board).*\b(?:adopted|approved)\b/i },
-    { id: "budget_special_assessment", says: "yes", when: /special assessments?\b/i, caution: "The words “special assessment” appear. Make sure the budget really has one." },
+    { id: "budget_special_assessment", says: "yes", when: /special assessments?\b/i, confirm: true, caution: "The words “special assessment” appear. Make sure the budget really has one." },
   ],
   study: [
     { id: "study_date", kind: "date", before: /(?:report|study|update|revision) date|date of (?:report|study|update)|date prepared|prepared on/i },
     { id: "study_recommended", kind: "money", yearly: true, before: /recommended (?:annual |yearly |reserve )*(?:contribution|funding|allocation)/i, caution: "Make sure this is for the same year as the budget." },
-    { id: "study_baseline", says: "yes", when: /baseline funding/i, caution: "The words “baseline funding” appear. Make sure it is the method this study uses, not only a definition." },
+    { id: "study_baseline", says: "yes", when: /baseline funding/i, confirm: true, caution: "The words “baseline funding” appear. Make sure it is the method this study uses, not only a definition." },
   ],
   insurance: [
-    { id: "replacement_proof", says: "GRC or ERC", when: /(?:guaranteed|extended) replacement cost/i, caution: "Make sure it is included, not only mentioned." },
+    { id: "replacement_proof", says: "GRC or ERC", when: /(?:guaranteed|extended) replacement cost/i, confirm: true, caution: "Make sure it is included, not only mentioned." },
     { id: "master_coverage", kind: "money", before: /(?:blanket |total )*(?:building|property)s?(?: coverage| limit| amount)+|blanket (?:building|limit)/i, caution: "If buildings are listed separately, add them up." },
     { id: "special_form", says: "yes", when: /special (?:causes? of loss|form)/i },
     { id: "unit_deductible", kind: "money", before: /per[- ]unit (?:water )?(?:damage )?deductible/i },
@@ -102,7 +103,7 @@ function search(pages, patterns) {
       for (const p of patterns) {
         if (p.says) {
           const m = line.match(p.when);
-          if (m && !DENIED.test(line)) hits.push({ id: p.id, value: p.says, quote: quoteOf(m[0].length > 6 ? m[0] : line), page, caution: p.caution });
+          if (m && !DENIED.test(line)) hits.push({ id: p.id, value: p.says, quote: quoteOf(m[0].length > 6 ? m[0] : line), page, caution: p.caution, confirm: p.confirm });
           continue;
         }
         const m = line.match(p.before);
@@ -114,7 +115,7 @@ function search(pages, patterns) {
           ? (rest.match(new RegExp(DATE, "gi")) || []).map(readDate).filter(Boolean)
           : numbers(rest, p.kind === "money").filter((n) => p.kind === "money" || Number.isInteger(n));
         // Quote only the matched wording and what follows it, so nearby names aren't copied.
-        for (const value of values) hits.push({ id: p.id, value, quote: quoteOf(line.slice(m.index)), page, caution: p.caution });
+        for (const value of values) hits.push({ id: p.id, value, quote: quoteOf(line.slice(m.index)), page, caution: p.caution, confirm: p.confirm });
       }
     }
   }
@@ -174,9 +175,68 @@ const EXTRA = {
   flood: (pages) => (/flood/i.test(pages.flatMap((p) => p.lines).join("\n")) ? [{ id: "flood_policy", value: "yes", quote: "Flood", page: 1, caution: "Make sure it covers the building the unit is in." }] : []),
 };
 
-// ---------- Form 1076, filled in on a computer ----------
+// ---------- Form 1076 saved or printed as a flat copy ----------
 
-export function readForm1076(fields, today) {
+const EMPTY_BOX = /^[❒❏❑☐□]$/;
+const single = (p) => [...p.str.trim()].length === 1;
+const officialPage = (page) => {
+  const n = Number(page.lines.join("\n").match(/Form 476\s*Page\s*(\d)/)?.[1]);
+  return BOXES[n] ? n : null;
+};
+
+// Finds the answers by where they sit on the page. A page that doesn't line up with the official form isn't read.
+export function readFlatForm(pages) {
+  const fields = {};
+  const unread = [];
+  const checks = []; // Every check box, with the symbols printed inside it
+  for (const page of pages) {
+    const official = officialPage(page);
+    if (!official) continue;
+    const pieces = page.pieces || [];
+    const footer = pieces.find((p) => p.str.trim() === FOOTER.text && p.width);
+    const views = [{ scale: 1, dx: 0, dy: 0 }];
+    if (footer) {
+      const scale = footer.width / FOOTER.width;
+      views.unshift({ scale, dx: footer.x - FOOTER.x(official) * scale, dy: footer.y - FOOTER.y * scale });
+    }
+    const inside = (v, [, , left, bottom, right, top], by) => pieces.filter((p) => {
+      const [x, y] = [(p.x - v.dx) / v.scale, (p.y - v.dy) / v.scale];
+      return x >= left - by && x <= right && y >= bottom - by && y <= top;
+    });
+    // The form's own printed squares show whether the page lines up.
+    const squares = BOXES[official].filter((b) => b[1] !== null);
+    const view = views.find((v) => squares.filter((b) => inside(v, b, 2).some(single)).length >= squares.length * 0.8);
+    if (!view) { unread.push(page.number); continue; }
+    for (const box of BOXES[official]) {
+      const [name, value] = box;
+      const here = inside(view, box, 2);
+      if (value !== null) checks.push({ name, value, page: page.number, symbols: here.filter(single).map((p) => p.str.trim()) });
+      else if (here.length) fields[name] = { value: here.sort((a, b) => b.y - a.y || a.x - b.x).map((p) => p.str.trim()).join(" "), page: page.number };
+    }
+  }
+
+  // Printers save the empty square as different characters. It is the one found in most of the boxes. Anything else is a check mark.
+  const seen = new Map();
+  for (const c of checks) for (const s of new Set(c.symbols)) seen.set(s, (seen.get(s) || 0) + 1);
+  const [square] = [...seen].sort((a, b) => b[1] - a[1])[0] || [];
+  const marked = {};
+  let ticks = 0;
+  for (const { name, value, page, symbols } of checks) {
+    if (!symbols.some((s) => s !== square && !EMPTY_BOX.test(s))) continue;
+    ticks++;
+    (marked[name] ??= []).push({ value, page });
+  }
+  const conflicts = [];
+  for (const [name, list] of Object.entries(marked)) {
+    if (list.length === 1) fields[name] = list[0];
+    else conflicts.push({ name, values: list.map((x) => x.value), page: list[0].page });
+  }
+  return { fields, conflicts, unread, ticks };
+}
+
+// ---------- Form 1076, box by box ----------
+
+export function readForm1076(fields, today, firstPage = true) {
   const hits = [];
   const mentions = [];
   const get = (name) => fields[name]?.value;
@@ -189,19 +249,30 @@ export function readForm1076(fields, today) {
 
   hits.push({ id: "form_type", value: "Form 1076", quote: "Form 1076", page: 1 });
 
-  if (get("8a")) mentions.push("Line I.8a is checked: hotel-type activity, rental pooling or limits on living in the unit. Look closely at the Condotel questions.");
-  only("yes", "resale_restrictions", "yes", "8b", "I.8b");
-  only("yes", "manufactured_homes", "yes", "8c", "I.8c");
-  only("yes", "mandatory_membership", "yes", "8d", "I.8d", { caution: "This question is only about amenities an outside party owns." });
-  only("yes", "hoa_other_income", "yes", "8e", "I.8e");
-  only("yes", "continuing_care", "yes", "8f", "I.8f");
+  if (get("8a")) mentions.push("Line I.8a is checked: hotel-type activity, rental pooling or limits on living in the unit. The lender will look closely at whether this is a condotel.");
+  // Line I.8 says "Check all that apply", so on a form that was filled in, a box left empty means no.
+  const filled = firstPage && ["Group1", "5", "21", "23", "45", "51", "61", "71"].some(get);
+  const apply = (id, name, line, extra) => {
+    if (get(name)) add(id, "yes", name, line, extra);
+    else if (filled) hits.push({ id, value: "no", quote: `Form 1076, ${line}: box not checked`, page: 1 });
+  };
+  if (get("8a")) for (const value of ["mandatory", "voluntary", "none"]) add("rental_pool", value, "8a", "I.8a");
+  else if (filled) for (const [id, value] of [["rental_pool", "none"], ["occupancy_limits", "no"], ["hotel_services", "no"]]) hits.push({ id, value, quote: "Form 1076, I.8a: box not checked", page: 1 });
+  apply("resale_restrictions", "8b", "I.8b");
+  apply("manufactured_homes", "8c", "I.8c");
+  apply("mandatory_membership", "8d", "I.8d", { caution: "This question is only about amenities an outside party owns." });
+  apply("hoa_other_income", "8e", "I.8e");
+  apply("continuing_care", "8f", "I.8f");
 
   yesNo("project_complete", "Group1", "II.1");
   yesNo("more_phases", "2", "II.1a");
+  // Lines a to f are only for projects that aren't finished.
+  if (!get("2")) only("yes", "more_phases", "no", "Group1", "II.1", { caution: "The form says every phase is complete." });
   yesNo("legal_phases", "3", "II.1b");
   yesNo("owners_control_hoa", "5", "II.2");
   // This form saves a "Yes" on line III.1 under the name "Choice1".
   only("(?:choice1|yes)", "converted_building", "yes", "6", "III.1");
+  only("no", "converted_building", "no", "6", "III.1", { caution: "The form only asks about the past 3 years." });
   yesNo("gut_rehab", "7", "III.1c");
   only("yes", "conversion_report", "good report", "8", "III.1d");
   if (/^no$/i.test(get("8") || "")) mentions.push("Line III.1d is No: the engineer's report may raise concerns, or there may be no report.");
@@ -232,6 +303,9 @@ export function readForm1076(fields, today) {
     add("developer_market_rentals", known(total(developer, "market")), developer[0].owned, "V.2");
     add("developer_rent_regulated", known(total(developer, "regulated")), developer[0].owned, "V.2");
   }
+  // If every unit has been sold and closed, the developer has none left.
+  const [all, sold] = ["Total no. of units", "Total no. of units sold and closed"].map((n) => readNumber(get(n) || ""));
+  if (!developer.length && all && all === sold && rows.every((r) => r.developer === "no")) add("units_developer_owned", 0, "Total no. of units sold and closed", "V.1");
   const others = rows.filter((r) => r.developer === "no");
   if (others.length && others.length + developer.length === rows.length) {
     const most = others.reduce((a, b) => (total([b], "owned") > total([a], "owned") ? b : a));
@@ -240,6 +314,10 @@ export function readForm1076(fields, today) {
   yesNo("owners_own_amenities", "45", "V.3");
   yesNo("commercial_space", "46", "V.4");
   num("commercial_sqft", "Total sq. footage of commerical space", "V.5", { caution: "The form's number may include commercial parking. If so, take the parking out." });
+  // The table on line V.4 lists each business. If it adds up to something else, the user picks.
+  const spaces = [1, 2, 3, 4].map((n) => `Square Footage${n === 1 ? "" : ` ${n}`}`).filter((n) => get(n));
+  const listed = spaces.reduce((sum, n) => sum + (readNumber(get(n)) ?? NaN), 0);
+  if (spaces.length && Number.isFinite(listed)) add("commercial_sqft", listed, spaces[0], "V.4 table");
 
   yesNo("flood_zone", "51", "VI.1", /^yes$/i.test(get("51") || "") ? { caution: "This question is only about zones that start with A or V." } : {});
   if (get("52")) add("flood_policy", "yes", "52", "VI.1");
@@ -256,18 +334,21 @@ export function readForm1076(fields, today) {
 
   const checked = "When was the last building inspection by a licensed architect, licensed engineer, or any other building inspector?";
   const inspected = readDate(get(checked) || "");
-  if (inspected) {
-    add("recent_inspection", inspected >= shiftMonths(today, -36) && inspected <= today ? "yes" : "no", checked, "Addendum 1");
+  // A year alone is enough unless it is the year the 3-year limit falls in.
+  const year = /^20\d\d$/.test(get(checked) || "") ? Number(get(checked)) - Number(today.slice(0, 4)) : null;
+  const recent = inspected ? inspected >= shiftMonths(today, -36) && inspected <= today : year === null || year === -3 || year > 0 ? null : year > -3;
+  if (recent !== null) {
+    add("recent_inspection", recent ? "yes" : "no", checked, "Addendum 1");
     only("no", "inspection_critical", "no", "61", "Addendum 2");
     if (/^yes$/i.test(get("61") || "")) only("no", "inspection_critical", "yes", "62", "Addendum 2a");
   }
-  if (/^yes$/i.test(get("63") || "")) mentions.push("Addendum line 3 is Yes: the HOA knows of a safety or structural problem. Look closely at the Critical repairs questions.");
-  only("no", "repair_critical_element", "no", "63", "Addendum 3");
+  if (/^yes$/i.test(get("63") || "")) mentions.push("Addendum line 3 is Yes: the HOA knows of a safety or structural problem. The lender will want to know what it is.");
+  yesNo("repair_critical_element", "63", "Addendum 3", /^yes$/i.test(get("63") || "") ? { caution: "The form asks about any safety or structural problem, not only one that could fail within a year." } : {});
   yesNo("code_violations", "71", "Addendum 4");
   yesNo("expected_violations", "72", "Addendum 5");
   yesNo("maintenance_funding_plan", "73", "Addendum 6");
   yesNo("maintenance_schedule", "74", "Addendum 7");
-  only("yes", "reserve_study", "yes", "75", "Addendum 8");
+  yesNo("reserve_study", "75", "Addendum 8", /^no$/i.test(get("75") || "") ? { caution: "The form asks about the past 3 years. An older study wouldn't count under the guides." } : {});
   num("reserve_balance", "9", "Addendum 9");
 
   const [now, planned] = [get("76")?.toLowerCase(), get("81")?.toLowerCase()];
@@ -294,13 +375,25 @@ export function findAnswers(type, { pages, fields }, today) {
   const isForm = type === "questionnaire" && /Form 1076/i.test(all);
   let hits = [];
   let mentions = [];
-  if (isForm && Object.keys(fields).length) {
-    ({ hits, mentions } = readForm1076(fields, today));
+  const flat = isForm && !Object.keys(fields).length ? readFlatForm(pages) : null;
+  const boxes = flat ? flat.fields : fields;
+  const firstPage = pages.some((p) => officialPage(p) === 1 && !flat?.unread.includes(p.number));
+  if (isForm && (Object.keys(boxes).length || flat?.conflicts.length)) {
+    ({ hits, mentions } = readForm1076(boxes, today, firstPage));
+    // If two boxes on one line look checked, read the form both ways so the user can pick.
+    for (const { name, values, page } of flat?.conflicts || []) {
+      mentions.push(`Page ${page}: more than one box looks checked on the same line.`);
+      for (const value of values) hits.push(...readForm1076({ ...boxes, [name]: { value, page } }, today, firstPage).hits);
+    }
+    if (flat && !flat.ticks) mentions.push("The check marks on this copy couldn't be read. Only the typed answers were used.");
+    if (flat?.unread.length) mentions.push(`Page ${flat.unread.join(", ")} doesn't line up with the official form, so its answers weren't read.`);
   } else {
     hits = [...EXTRA[type](pages), ...search(pages, PATTERNS[type])];
     if (isForm) {
       hits.push({ id: "form_type", value: "Form 1076", quote: "Form 1076", page: 1 });
-      mentions.push("This Form 1076 wasn't filled in on a computer, or was saved as a flat copy. Its check boxes can't be read, so please answer those questions yourself.");
+      mentions.push(flat && !flat.unread.length && pages.some(officialPage)
+        ? "This Form 1076 looks blank. No answers were found on it."
+        : "This copy of Form 1076 doesn't line up with the official one, so its check boxes can't be read.");
     }
     if (hits.some((h) => h.id === "form_date")) hits.push({ ...hits.find((h) => h.id === "form_date"), id: "form_dated", value: "yes" });
   }
@@ -325,8 +418,29 @@ export function findAnswers(type, { pages, fields }, today) {
   return { found, unclear, mentions, isForm, blankPages: pages.filter((p) => p.blank).map((p) => p.number) };
 }
 
-// The questions each kind of document can usually answer, used to say what wasn't found.
-export const canAnswer = (type) => [...new Set([
-  ...PATTERNS[type].map((p) => p.id),
-  ...{ questionnaire: [], budget: ["budget_period"], study: ["reserve_study"], insurance: ["master_policy_start", "master_policy_end"], flood: ["flood_policy"] }[type],
-])];
+// The questions a document of this kind can be expected to answer. Nothing else counts as missing from it.
+export function coverage({ type, isForm }, questions) {
+  if (isForm) return [...questions.filter((q) => q.form_1076_line).map((q) => q.id), "form_type", "form_dated", "form_addendum", "special_assessments"];
+  return [...new Set([
+    ...PATTERNS[type].filter((p) => !p.confirm).map((p) => p.id),
+    ...{ questionnaire: [], budget: ["budget_period", "budget_year", "budget_start", "budget_end", "budget_shows_both"], study: ["reserve_study"], insurance: ["replacement_proof", "master_policy_start", "master_policy_end"], flood: ["flood_policy"] }[type],
+  ])];
+}
+
+// Works out what kind of document this is from its wording. The user can correct it.
+const SIGNS = {
+  questionnaire: [/Form 1076/i, /questionnaire/i, /estoppel/i, /resale certificate/i],
+  study: [/reserve (?:fund )?(?:study|analysis)/i, /remaining useful life/i, /percent funded|fully funded balance/i],
+  flood: [/residential condominium building association|\bRCBAP\b/i, /flood (?:insurance )?(?:policy|declarations)/i, /national flood insurance/i],
+  insurance: [/certificate of (?:property|liability)? ?insurance|evidence of (?:commercial )?property/i, /each occurrence|general liability/i, /declarations/i, /policy (?:period|number)/i, /named insured/i],
+  budget: [/budget/i, /total (?:operating )?(?:income|revenues?|expenses?)/i, /reserve (?:contribution|transfer|allocation)/i],
+};
+export function detectType(pages) {
+  const all = pages.flatMap((p) => p.lines);
+  const top = all.slice(0, 12).join("\n");
+  const text = all.join("\n");
+  // Wording near the top, where titles are, counts for more. Form 1076 also mentions budgets, reserves and flood insurance.
+  const scores = Object.entries(SIGNS).map(([type, signs]) => [type, signs.reduce((n, re) => n + (re.test(top) ? 4 : 0) + (re.test(text) ? 1 : 0), 0)]);
+  const [best, second] = scores.sort((a, b) => b[1] - a[1]);
+  return best[1] >= 2 && best[1] > second[1] ? best[0] : null;
+}

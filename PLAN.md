@@ -17,7 +17,9 @@ It gives **no eligibility decisions**, and never says a project is warrantable o
 
 - **Fixed rules only.** No AI and no paid services in the finished app.
 - **Two separate results,** one for Fannie Mae and one for Freddie Mac.
-- **An unanswered question never passes.** It shows as "Needs more information".
+- **Only the documents added are reviewed.** The tool never asks for a document the user didn't add.
+- **Nothing is skipped silently.** If an added document should have an answer but doesn't, it shows as "Needs more information". A rule that needs a different document is listed as "Not checked".
+- **A likely problem is never hidden.** If what is known already looks like a problem, it shows as a potential red flag, even when another document might explain it (`partial_when` in `rules.yaml`).
 - **"Check with your lender."** Used wherever lenders handle something differently.
 - **Private by design.** Documents are read inside the user's browser. Nothing is saved or sent anywhere.
 - **No real data in this repo.** No real loan, borrower or project information, ever. Examples and tests are made up.
@@ -87,11 +89,11 @@ Shown on the Home screen, and at the top and bottom of every result, printed cop
 
 ## Screens
 
-1. **Home:** what the tool does, and the disclosure.
-2. **Documents:** optional uploads.
-3. **Questions:** grouped by topic, with help text and a "Don't know" choice. Answers found in documents are pre-filled.
-4. **Results:** Fannie Mae and Freddie Mac side by side, then lender requests, Notes, Watch list, "Information used", and Print.
-5. **About:** how it works, guide versions, and an acronym list.
+1. **Documents (first page):** what the tool does, one place to add PDFs, and "Please check" when an answer isn't clear.
+2. **Results:** the documents reviewed, Fannie Mae and Freddie Mac side by side, "Information used" with editing, topics not checked, and Print.
+3. **About:** how it works, guide versions, and an acronym list.
+
+The first version also had a long list of questions to fill in. It was removed on December 22, 2026, so the tool reviews only what the user adds. The topics below were first written as questions. They now describe the answers the tool looks for.
 
 ## What the tool checks
 
@@ -101,8 +103,8 @@ Source: Fannie Mae Form 1076 / Freddie Mac Form 476, March 2016 with the Decembe
 
 **How it is used:**
 - `questions.yaml` follows the form's sections and wording, and each question stores its form line, e.g. "V.1" or "Addendum 10a".
-- **A completed Form 1076:** the PDF has fillable fields, so when it is filled in digitally the app reads each field and checkbox directly. Flattened or scanned copies fall back to text search, then to asking the user.
-- **Any other questionnaire:** the app looks for the same topics by keyword and lines them up against Form 1076. It shows a list: "Your questionnaire doesn't appear to answer these Form 1076 questions." Those are asked of the user, and the lender may request them from the HOA / management company.
+- **A completed Form 1076:** the PDF has fillable fields, so when it is filled in digitally the app reads each field and checkbox directly. A printed (flattened) copy is read by where each answer sits on the page, using `js/form-1076-map.js`. Two checked boxes on one line go to "Please check". Scans can't be read.
+- **Any other questionnaire:** the app looks for the same topics by keyword and lines them up against Form 1076. Only the answers such a form usually has can be listed as not found.
 - **Addendum missing** (pages 6–8, building safety): Potential red flag, "The lender will likely ask for the addendum."
 - **Not pulled into the results:** tax IDs and the names, phone numbers and emails of preparers, attorneys and lenders. Unit owners' names are not pulled either; entities appear as "Owner 1", "Owner 2".
 
@@ -117,7 +119,7 @@ Source: Fannie Mae Form 1076 / Freddie Mac Form 476, March 2016 with the Decembe
 | Addendum 9 | Current reserve balance | Shown, and used for the litigation 10% test and the fidelity maximum-funds figure |
 | Addendum 12 | HOA loans for improvements | Note. The lender may ask for the amount, terms and purpose |
 
-**Things the form does not ask, so the tool asks the user or looks in other documents:**
+**Things the form does not ask, so they are only checked if another document shows them:**
 - 30-day delinquencies, and 60+ day lates on special assessments
 - unsold developer units for sale, and non-evict units
 - special assessment start and end dates, and any balance due at closing
@@ -141,13 +143,13 @@ The user can upload the condo questionnaire, budget, reserve study, and insuranc
    - total assessment income
    - the reserve contribution
    - the questionnaire's completion date
-3. **Pre-filled answers:** every answer it finds is pre-filled and shows **where it came from**, e.g. "found on page 2: 'Employee Dishonesty $50,000'". The user confirms or corrects each one.
-4. **Unclear or not found → the user is asked.** This covers more than one match, an unreadable scan, a photo, or handwriting. The question appears as normal: "We couldn't find the fidelity coverage amount. Please enter it."
-5. **Checks:** the confirmed answers run through `rules.yaml`. That file holds the Fannie and Freddie guidelines turned into checks, each with its guide section number, so every flag can cite its source.
+3. **Clear answers are used right away.** Each shows **where it came from**, e.g. "page 2: 'Employee Dishonesty $50,000'", and can be edited on the results page.
+4. **Unclear answers wait for the user.** More than one match, or wording that may mean something else, goes to "Please check" and isn't used until the user picks. An answer that isn't found can be typed in, but doesn't have to be.
+5. **Checks:** the answers run through `rules.yaml`. That file holds the Fannie and Freddie guidelines turned into checks, each with its guide section number, so every flag can cite its source.
 6. **Privacy:** uploads stay in the browser tab and are gone when it closes. Nothing is stored or uploaded to any server. Because the site is public, the test files and sample PDFs in the repo are made up.
 
 Limits to state plainly on screen:
-- Scanned or photographed pages can't be read automatically; the user types those answers.
+- Scanned or photographed pages can't be read.
 - Handwriting legibility can't be judged by the app, so that question is always asked of the user.
 
 ### Questionnaire form check

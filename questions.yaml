@@ -1,4 +1,5 @@
-# Every question the tool asks. Each one is written once and shared by many rules.
+# Every answer the tool can use. It looks for these in the documents, and shows the question when the user edits an answer.
+# Each one is written once and shared by many rules.
 # See RULES-TEMPLATE.md for how to edit this file.
 #
 # "Don't know" is added to every question automatically.

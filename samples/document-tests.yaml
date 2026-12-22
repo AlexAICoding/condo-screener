@@ -1,13 +1,24 @@
 # Made-up documents and what the tool should find in them. None of these are real.
-# "found" is the exact list of answers. "unclear" lists the ones with more than one possible answer.
+# Each file is also used to test that the tool recognizes the kind of document. "found" is the exact list of answers. "unclear" lists the ones with more than one possible answer.
 
 today: "2026-12-22"
 
 files:
   - file: "sample-form-1076.pdf"
     type: "questionnaire"
-    found: ["form_type=Form 1076", "resale_restrictions=yes", "project_complete=yes", "more_phases=no", "owners_control_hoa=yes", "units_late_60=4", "lender_owes_unpaid_dues=none", "hoa_litigation=no", "total_units=60", "units_sold=55", "units_owner_occupied=35", "units_second_home=5", "units_investor=15", "units_hoa_owned=0", "units_developer_owned=5", "developer_market_rentals=3", "developer_rent_regulated=0", "largest_other_owner=4", "owners_own_amenities=yes", "commercial_space=no", "flood_zone=no", "financial_controls=yes", "form_dated=yes", "form_date=2026-10-15", "recent_inspection=yes", "inspection_critical=yes", "code_violations=no", "expected_violations=no", "maintenance_funding_plan=yes", "maintenance_schedule=no", "reserve_study=yes", "reserve_balance=185000", "special_assessments=yes", "special assessment/0/sa_status=being collected", "special assessment/0/sa_purpose=Balcony repairs", "special assessment/0/sa_original_amount=90000", "special assessment/1/sa_status=planned", "special assessment/1/sa_purpose=New elevator", "special assessment/1/sa_original_amount=120000", "hoa_loan=no", "form_addendum=yes"]
+    found: ["form_type=Form 1076", "converted_building=no", "repair_critical_element=yes", "resale_restrictions=yes", "project_complete=yes", "more_phases=no", "owners_control_hoa=yes", "units_late_60=4", "lender_owes_unpaid_dues=none", "hoa_litigation=no", "total_units=60", "units_sold=55", "units_owner_occupied=35", "units_second_home=5", "units_investor=15", "units_hoa_owned=0", "units_developer_owned=5", "developer_market_rentals=3", "developer_rent_regulated=0", "largest_other_owner=4", "owners_own_amenities=yes", "commercial_space=no", "flood_zone=no", "financial_controls=yes", "form_dated=yes", "form_date=2026-10-15", "recent_inspection=yes", "inspection_critical=yes", "code_violations=no", "expected_violations=no", "maintenance_funding_plan=yes", "maintenance_schedule=no", "reserve_study=yes", "reserve_balance=185000", "special_assessments=yes", "special assessment/0/sa_status=being collected", "special assessment/0/sa_purpose=Balcony repairs", "special assessment/0/sa_original_amount=90000", "special assessment/1/sa_status=planned", "special assessment/1/sa_purpose=New elevator", "special assessment/1/sa_original_amount=120000", "hoa_loan=no", "form_addendum=yes"]
+    unclear: ["rental_pool"]
+  # Printed copies: the answers are only drawn on the page, so they are read by position.
+  - file: "sample-form-1076-printed.pdf"
+    type: "questionnaire"
+    found: ["form_type=Form 1076", "rental_pool=none", "occupancy_limits=no", "hotel_services=no", "resale_restrictions=no", "manufactured_homes=no", "mandatory_membership=no", "continuing_care=no", "project_complete=yes", "more_phases=no", "owners_control_hoa=yes", "converted_building=no", "units_late_60=14", "lender_owes_unpaid_dues=7 to 12 months", "total_units=84", "units_sold=84", "units_owner_occupied=50", "units_second_home=10", "units_investor=24", "units_hoa_owned=0", "units_developer_owned=0", "largest_other_owner=9", "owners_own_amenities=yes", "flood_zone=no", "form_dated=yes", "form_date=2026-11-20", "recent_inspection=yes", "inspection_critical=no", "repair_critical_element=no", "expected_violations=no", "maintenance_funding_plan=yes", "maintenance_schedule=yes", "reserve_study=no", "special_assessments=no", "hoa_loan=no", "form_addendum=yes", "hoa_other_income=yes", "hoa_litigation=yes", "commercial_space=no", "code_violations=no"]
     unclear: []
+  # The same form, shrunk and moved on the page. Two lines have both YES and NO checked, the commercial numbers don't
+  # match, and the inspection date is only a year.
+  - file: "sample-form-1076-shifted.pdf"
+    type: "questionnaire"
+    found: ["form_type=Form 1076", "rental_pool=none", "occupancy_limits=no", "hotel_services=no", "resale_restrictions=no", "manufactured_homes=no", "mandatory_membership=no", "continuing_care=no", "project_complete=yes", "more_phases=no", "owners_control_hoa=yes", "converted_building=no", "units_late_60=14", "lender_owes_unpaid_dues=7 to 12 months", "total_units=84", "units_sold=84", "units_owner_occupied=50", "units_second_home=10", "units_investor=24", "units_hoa_owned=0", "units_developer_owned=0", "largest_other_owner=9", "owners_own_amenities=yes", "flood_zone=no", "form_dated=yes", "form_date=2026-11-20", "recent_inspection=yes", "inspection_critical=no", "repair_critical_element=no", "expected_violations=no", "maintenance_funding_plan=yes", "maintenance_schedule=yes", "reserve_study=no", "special_assessments=no", "hoa_loan=no", "form_addendum=yes", "hoa_other_income=no", "hoa_litigation=no"]
+    unclear: ["commercial_sqft", "commercial_space", "code_violations"]
   - file: "sample-other-questionnaire.pdf"
     type: "questionnaire"
     found: ["total_units=48", "units_sold=48", "units_owner_occupied=30", "units_second_home=6", "units_investor=12", "units_late_60=5", "form_date=2026-04-02", "form_dated=yes"]
@@ -34,6 +45,7 @@ files:
     unclear: []
   - file: "sample-scan.pdf"
     type: "budget"
+    detected: "nothing"
     found: []
     unclear: []
     blank_pages: [1]
@@ -85,3 +97,8 @@ wording:
     lines: ["Fannie Mae Form 1076/Freddie Mac Form 476", "Total number of units   120   40"]
     found: ["form_type=Form 1076", "form_addendum=no"]
     unclear: ["total_units"]
+  - name: "A Form 1076 with nothing filled in"
+    type: "questionnaire"
+    lines: ["Fannie Mae Form 1076/Freddie Mac Form 476   Page 2"]
+    found: ["form_type=Form 1076", "form_addendum=no"]
+    unclear: []

@@ -8,9 +8,11 @@ export const state = {
   data: null,
   engine: null,
   sections: [],
+  documents: [], // { id, name, size, type, pdf, result, error, busy }
+  scope: new Set(), // the questions those documents can answer
   answers: {},
   lists: Object.fromEntries(Object.keys(LISTS).map((k) => [k, [{}]])),
-  // Where a value came from: { found: value read from a document, source: "Budget, page 1", quote, first: value before editing }
+  // Where a value came from: { found: value read from a document, source: "HOA budget, page 1", quote, caution, first: value before editing }
   origins: new WeakMap(),
   invalid: new Set(),
   screened: null,
@@ -21,7 +23,7 @@ const plain = (set) => Object.fromEntries(Object.entries(set).map(([k, v]) => [k
 
 export function update() {
   const typed = Object.fromEntries(Object.entries(state.lists).map(([k, l]) => [k, l.map(plain)]));
-  const screened = state.engine.screen(plain(state.answers), typed, todayText());
+  const screened = state.engine.screen(plain(state.answers), typed, todayText(), state.scope);
   screened.today = todayText();
   screened.needed = state.engine.neededQuestions(screened);
   // A record of the answers behind this result, so later edits can be noticed.
@@ -35,6 +37,7 @@ export const hasAnswers = () => Object.keys(state.answers).length > 0
 
 export function clearAll() {
   state.answers = {};
+  state.scope = new Set();
   for (const kind of Object.keys(state.lists)) state.lists[kind] = [{}];
   state.invalid.clear();
   state.shown = null;
@@ -63,8 +66,8 @@ export const isShown = (q, item) => {
 export const slots = (section) => section.questions.flatMap((q) => q.ask_for_each
   ? state.lists[q.ask_for_each].map((set, item) => ({ q, item, set }))
   : [{ q, set: state.answers }]).filter((s) => isShown(s.q, s.item));
-export const shownSections = () => state.sections.filter((s) => slots(s).length);
-export const progress = (list) => ({ done: list.filter((s) => s.set[s.q.id] !== undefined).length, total: list.length });
+// Form 1076 answers name the line they came from. Other answers show the words that were found.
+export const quoted = (quote) => (!quote ? "" : quote.startsWith("Form 1076, ") ? ` (${quote})` : `: “${quote}”`);
 
 export const sentence = (t) => t[0].toUpperCase() + t.slice(1);
 export function itemTitle(kind, item) {
@@ -76,7 +79,7 @@ export function itemTitle(kind, item) {
 
 export function differences(before, after, overallLabels) {
   const out = [];
-  const keys = (r) => new Map(r.results.filter((x) => x.rule && !["no_flag", "not_known"].includes(x.status))
+  const keys = (r) => new Map(r.results.filter((x) => x.rule && !["no_flag", "not_known", "not_checked"].includes(x.status))
     .map((x) => [`${x.rule.id}/${x.item ?? ""}/${x.status}`, x]));
   for (const agency of AGENCIES) {
     const [a, b] = [before.agencies[agency], after.agencies[agency]];

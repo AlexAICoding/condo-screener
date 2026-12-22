@@ -4,7 +4,7 @@ import { LISTS } from "./engine.js";
 
 const LEVELS = ["clear", "potential", "needs_info", "note", "watch"];
 const TYPES = ["yes_no", "number", "money", "date", "choice", "text"];
-const RULE_LINES = ["id", "agency", "topic", "guide_section", "effective_date", "goes_by_application_date", "applies_when", "runs_if_waived", "check_each", "questions", "must_answer", "limit", "flag_when", "show_math", "flag_level", "explanation", "lender_may_request", "request_from", "owner_checked"];
+const RULE_LINES = ["id", "agency", "topic", "guide_section", "effective_date", "goes_by_application_date", "applies_when", "runs_if_waived", "check_each", "questions", "must_answer", "limit", "flag_when", "show_math", "flag_level", "explanation", "partial_when", "partial_explanation", "lender_may_request", "request_from", "owner_checked"];
 const REQUIRED = ["id", "agency", "topic", "guide_section", "questions", "flag_when", "flag_level", "explanation", "request_from", "owner_checked"];
 const QUESTION_LINES = ["id", "section", "text", "label", "help", "answer_type", "choices", "ask_when", "ask_for_each", "form_1076_line"];
 const BANNED = /\b(non-)?(in)?eligible\b|warrantable|\bapproved\b/i;
@@ -72,7 +72,9 @@ export function checkFiles({ questions, calculations, projectTypes, rules }) {
       if (r[k] !== undefined && !["yes", "no"].includes(r[k])) say(where, `${k} must be "yes" or "no"`);
     }
     if (r.check_each && !LISTS[r.check_each]) say(where, `"${r.check_each}" is not something the tool can check more than once`);
-    if (BANNED.test(r.explanation)) say(where, "the explanation uses a word the tool must never show as a result");
+    if (Boolean(r.partial_when) !== Boolean(r.partial_explanation)) say(where, "partial_when and partial_explanation go together");
+    if (r.partial_when) formula(where, r.partial_when, anyName, r.limit !== undefined);
+    if (BANNED.test(`${r.explanation} ${r.partial_explanation || ""}`)) say(where, "the explanation uses a word the tool must never show as a result");
     r.questions.filter((id) => !known.has(id)).forEach((id) => say(where, `"${id}" is not a question`));
     formula(where, r.flag_when, anyName, r.limit !== undefined);
     const when = r.applies_when || {};

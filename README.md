@@ -1,6 +1,7 @@
 # Condo Screener
 
-A free, rules-based screening tool for condominium projects. It compares project facts with the Fannie Mae and
+A free, rules-based screening tool for condominium projects. Add the PDFs you have, such as the condo questionnaire,
+budget or insurance. It reviews only those documents, compares them with the Fannie Mae and
 Freddie Mac condo project guidelines, points out red flags, and lists what a lender may ask the HOA, its management
 company or its insurance provider for.
 
@@ -12,15 +13,17 @@ using AI. The project owner is still checking them personally, and the About pag
 - [PLAN.md](PLAN.md): what the tool will do and how it will be built
 - [RULES-TEMPLATE.md](RULES-TEMPLATE.md): how each guideline rule is written
 - [rules.yaml](rules.yaml): the guideline checks, with their guide sections
-- [questions.yaml](questions.yaml): the questions the tool asks
+- [questions.yaml](questions.yaml): the answers the tool looks for in documents
 - [samples/test-projects.yaml](samples/test-projects.yaml): made-up projects used to test the rules
 - [samples/document-tests.yaml](samples/document-tests.yaml): made-up PDFs used to test document reading
 
 ## Reading documents
 
-The tool can look for answers in PDFs of the condo questionnaire, budget, reserve study, and insurance. It uses fixed
-search patterns, not AI, and the user checks every answer before it is used. Scans, photos and handwriting can't be
-read. PDFs are opened by [PDF.js](vendor/pdfjs/) (version 6.5.438, Apache 2.0 license), which is stored in this repository.
+The tool looks for answers in PDFs of the condo questionnaire, budget, reserve study, and insurance. It uses fixed
+search patterns, not AI. Form 1076 can be read whether it was filled in on a computer or printed to PDF afterward. Clear
+answers are used right away, each with its page number and an Edit button. If the tool isn't sure, it asks the user to
+pick. A document that wasn't added is never asked for. Rules that need one are listed as not checked. Scans, photos and
+handwriting can't be read. PDFs are opened by [PDF.js](vendor/pdfjs/) (version 6.5.438, Apache 2.0 license), which is stored in this repository.
 
 ## Opening it on your own computer
 

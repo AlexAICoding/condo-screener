@@ -53,6 +53,8 @@ Lines that start with `#` are notes to yourself. The tool ignores them.
 | `show_math` | Numbers to show with the result, such as units ÷ total units. Leave the line out if there aren't any |
 | `flag_level` | See the next table |
 | `explanation` | The plain-English message the user sees |
+| `partial_when` | Optional. The part of `flag_when` that already looks like a problem when the other document it needs wasn't added. It shows as a potential red flag |
+| `partial_explanation` | The message shown for `partial_when`. The two lines go together |
 | `lender_may_request` | Documents or answers a lender may want |
 | `request_from` | `HOA`, `Management company`, `Insurance provider`, or another party such as `HOA attorney` or `Lender` |
 | `owner_checked` | `no` until the project owner has compared the rule with the current guide, then `yes` |

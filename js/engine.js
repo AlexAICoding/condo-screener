@@ -41,12 +41,14 @@ export function createEngine({ questions, calculations, projectTypes, rules }) {
   }
 
   // Works out which questions are asked, and gives each one a value the formulas can use.
-  function fill(answers, start, list, today) {
+  // With a scope, answers came from documents. A flood policy still counts when nothing says there is a flood zone.
+  function fill(answers, start, list, today, scope) {
     const values = { ...start };
     const asked = {};
     const read = reader(values, today);
     for (const q of list) {
-      if (!q.ask_when || read.sure(q.ask_when)) {
+      const given = scope && answers[q.id] !== undefined && answers[q.id] !== null;
+      if (!q.ask_when || read.sure(q.ask_when) || (given && read.possible(q.ask_when))) {
         asked[q.id] = "yes";
         values[q.id] = answers[q.id] ?? null;
       } else if (read.possible(q.ask_when)) {
@@ -64,19 +66,19 @@ export function createEngine({ questions, calculations, projectTypes, rules }) {
 
   // answers: { question_id: value }, with null for "Don't know".
   // lists:   { "special assessment": [ { question_id: value } ] }
-  function prepare(answers, lists, today) {
-    const main = fill(answers, {}, mainQuestions, today);
+  function prepare(answers, lists, today, scope) {
+    const main = fill(answers, {}, mainQuestions, today, scope);
     const items = {};
     for (const [kind, { gate }] of Object.entries(LISTS)) {
       if (main.values[gate] !== "yes") { items[kind] = []; continue; }
       const each = questions.filter((q) => q.ask_for_each === kind);
       const entered = lists[kind] && lists[kind].length ? lists[kind] : [{}];
-      items[kind] = entered.map((entry) => fill(entry, main.values, each, today));
+      items[kind] = entered.map((entry) => fill(entry, main.values, each, today, scope));
     }
     return { main, items };
   }
 
-  function projectType(spec, values, today) {
+  function projectType(spec, values, today, scope) {
     const read = reader(values, today);
     const { waiver, established } = spec;
     const waived = waiver.any_of.filter((t) => read.sure(t.when));
@@ -88,12 +90,19 @@ export function createEngine({ questions, calculations, projectTypes, rules }) {
 
     if (waived.length && !mayBlock) return { type: "waived", reasons: waived.map((t) => t.reason), section: waiver.guide_section, missing: [] };
     const mayBeWaived = !blocked && waiver.any_of.some((t) => read.possible(t.when));
-    if (mayBeWaived) return { type: "unknown", reasons: [], section: waiver.guide_section, missing: missing([...waiver.any_of.filter((t) => read.possible(t.when)), ...waiver.unless]) };
-    const section = established.guide_section;
-    // One definite "no" is enough to make the project new, whatever the open answers turn out to be.
-    if (failed.length) return { type: "new", reasons: failed.map((t) => t.reason), section, missing: [] };
-    if (open.length) return { type: "unknown", reasons: [], section, missing: missing(open) };
-    return { type: "established", reasons: established.all_of.map((t) => t.reason), section, missing: [] };
+    const waiverMissing = mayBeWaived ? missing([...waiver.any_of.filter((t) => read.possible(t.when)), ...waiver.unless]) : [];
+    // If only another document could settle the waiver, keep going as if the review isn't waived, and say so.
+    if (mayBeWaived && !(scope && waiverMissing.every((id) => !scope.has(id)))) return { type: "unknown", reasons: [], section: waiver.guide_section, missing: waiverMissing };
+    const kind = settled();
+    return mayBeWaived ? { ...kind, mayBeWaived: waiver.any_of.filter((t) => read.possible(t.when)).map((t) => t.reason) } : kind;
+
+    function settled() {
+      const section = established.guide_section;
+      // One definite "no" is enough to make the project new, whatever the open answers turn out to be.
+      if (failed.length) return { type: "new", reasons: failed.map((t) => t.reason), section, missing: [] };
+      if (open.length) return { type: "unknown", reasons: [], section, missing: missing(open) };
+      return { type: "established", reasons: established.all_of.map((t) => t.reason), section, missing: [] };
+    }
   }
 
   // A rule can't apply when this returns false. "maybe" means it depends on something unanswered.
@@ -128,9 +137,9 @@ export function createEngine({ questions, calculations, projectTypes, rules }) {
     return [...out];
   }
 
-  function screenAgency(agency, prepared, today) {
+  function screenAgency(agency, prepared, today, covered) {
     const { main, items } = prepared;
-    const kind = projectType(projectTypes.find((p) => p.agency === agency), main.values, today);
+    const kind = projectType(projectTypes.find((p) => p.agency === agency), main.values, today, covered);
     const units = main.values.total_units;
     const results = [];
 
@@ -150,6 +159,8 @@ export function createEngine({ questions, calculations, projectTypes, rules }) {
           }
           continue;
         }
+        // Knowing there are none settles the rule.
+        if (main.values[gate] === "no" && applies(rule, kind.type, reader(main.values, today), units)) results.push({ status: "no_flag", rule, missing: [] });
         scopes = items[rule.check_each].map((s) => ({ values: s.values, asked: { ...main.asked, ...s.asked } }));
       }
 
@@ -167,11 +178,13 @@ export function createEngine({ questions, calculations, projectTypes, rules }) {
           return openQuestions([...new Set(ids)], scope);
         };
         // While the review may still turn out to be waived, some flags might not apply.
-        const mayApply = kind.type === "unknown" && rule.runs_if_waived !== "yes";
+        const mayApply = (kind.type === "unknown" || Boolean(kind.mayBeWaived)) && rule.runs_if_waived !== "yes";
 
         if (fits === true && read.sure(rule.flag_when)) {
-          results.push({ status: level, rule, item, mayApply, missing: level === "needs_info" ? missing() : [] });
+          results.push({ status: level, rule, item, mayApply, missing: level === "needs_info" ? missing() : [], sure: true });
         } else if (!quiet && read.possible(rule.flag_when)) {
+          // The rest of the answer would be in a document that wasn't added, but what is known already looks like a problem.
+          if (covered && rule.partial_when && read.sure(rule.partial_when)) results.push({ status: "potential", rule, item, mayApply, partial: true, missing: [] });
           results.push({ status: "needs_info", rule, item, missing: missing() });
           return;
         } else if (!(rule.must_answer === "yes" && rule.questions.some((id) => scope.values[id] === null))) {
@@ -184,13 +197,25 @@ export function createEngine({ questions, calculations, projectTypes, rules }) {
       });
     }
 
-    const overall = SEVERITY.find((s) => results.some((r) => r.status === s)) || "none";
-    return { agency, ...kind, overall, results };
+    const inScope = covered ? withinScope(results, covered) : results;
+    const overall = SEVERITY.find((s) => inScope.some((r) => r.status === s)) || "none";
+    return { agency, ...kind, overall, results: inScope };
   }
 
-  function screen(answers, lists, today) {
-    const prepared = prepare(answers, lists, today);
-    return { ...prepared, agencies: Object.fromEntries(AGENCIES.map((a) => [a, screenAgency(a, prepared, today)])) };
+  // Keeps "Needs more information" for what the added documents should have answered. The rest is listed as not checked.
+  function withinScope(results, scope) {
+    return results.map((r) => {
+      if (r.status !== "needs_info" || !r.missing.length) return r;
+      const missing = r.missing.filter((id) => scope.has(id));
+      if (missing.length || r.sure) return { ...r, missing };
+      return { ...r, status: "not_checked" };
+    });
+  }
+
+  // scope: the questions the added documents can answer. Leave it out to screen a full set of answers.
+  function screen(answers, lists, today, scope) {
+    const prepared = prepare(answers, lists, today, scope);
+    return { ...prepared, agencies: Object.fromEntries(AGENCIES.map((a) => [a, screenAgency(a, prepared, today, scope)])) };
   }
 
   // Questions that can still affect a result. Once both reviews may be waived, most can be skipped.

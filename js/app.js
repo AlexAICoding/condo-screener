@@ -1,9 +1,7 @@
 import { aboutPage } from "./about.js";
 import { loadAll } from "./data.js";
 import { h } from "./dom.js";
-import { documentsPage } from "./documents.js";
 import { homePage } from "./home.js";
-import { questionsPage } from "./questions.js";
 import { resultsPage } from "./results.js";
 import { hasAnswers, state, update } from "./state.js";
 
@@ -27,14 +25,14 @@ async function start() {
   state.sections = names.map((name) => ({ name, questions: state.data.questions.filter((q) => q.section === name) }));
   update();
   addEventListener("hashchange", () => show(true));
-  addEventListener("beforeunload", (e) => { if (hasAnswers()) e.preventDefault(); });
+  addEventListener("beforeunload", (e) => { if (hasAnswers() || state.documents.length) e.preventDefault(); });
   show(false);
 }
 
 function show(moveFocus) {
-  const [page, part] = location.hash.slice(1).split("/");
+  const page = location.hash.slice(1) || "home";
   if (page === "main") return;
-  const view = { documents: documentsPage, questions: () => questionsPage(decodeURIComponent(part || "")), results: resultsPage, about: aboutPage }[page] || homePage;
+  const view = { results: resultsPage, about: aboutPage }[page] || homePage;
   document.querySelectorAll(".top nav a").forEach((a) => {
     if (a.getAttribute("href") === `#${page}`) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");

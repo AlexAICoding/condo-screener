@@ -10,22 +10,23 @@ async function load() {
 const MAX_SIZE = 60 * 1024 * 1024;
 
 export async function readPdf(file) {
-  if (file.size > MAX_SIZE) throw new Error("This file is too large to read here. Please type its answers instead.");
+  if (file.size > MAX_SIZE) throw new Error("This file is too large to read here.");
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (!String.fromCharCode(...bytes.slice(0, 1024)).includes("%PDF-")) throw new Error("This isn't a PDF. Save it as a PDF, or type its answers instead.");
+  if (!String.fromCharCode(...bytes.slice(0, 1024)).includes("%PDF-")) throw new Error("This isn't a PDF. Save it as a PDF, then add it again.");
   const { getDocument } = await load();
   let doc;
   try {
     doc = await getDocument({ data: bytes, isEvalSupported: false, useWasm: false, disableFontFace: true, verbosity: 0 }).promise;
   } catch (e) {
-    throw new Error(e?.name === "PasswordException" ? "This PDF has a password, so it can't be read here. Please type its answers instead." : "This PDF couldn't be read. Please type its answers instead.");
+    throw new Error(e?.name === "PasswordException" ? "This PDF has a password, so it can't be read here." : "This PDF couldn't be read.");
   }
   try {
     const pages = [];
     const fields = {};
     for (let n = 1; n <= doc.numPages; n++) {
       const page = await doc.getPage(n);
-      const lines = toLines((await page.getTextContent()).items);
+      const { items } = await page.getTextContent();
+      const lines = toLines(items);
       let filled = 0;
       for (const a of await page.getAnnotations()) {
         if (!a.fieldName) continue;
@@ -34,7 +35,7 @@ export async function readPdf(file) {
         fields[a.fieldName] = { value: value.trim(), page: n };
         filled++;
       }
-      pages.push({ number: n, lines, blank: lines.join("").replace(/\s/g, "").length < 15 && !filled });
+      pages.push({ number: n, lines, pieces: toPieces(items), blank: lines.join("").replace(/\s/g, "").length < 15 && !filled });
       page.cleanup();
     }
     return { pages, fields };
@@ -42,6 +43,10 @@ export async function readPdf(file) {
     doc.loadingTask?.destroy?.();
   }
 }
+
+// Each piece of text with its place on the page, measured from the bottom left corner.
+export const toPieces = (items) => items.filter((i) => i.str?.trim())
+  .map(({ str, transform, width, height }) => ({ str, x: transform[4], y: transform[5], width, size: height || Math.abs(transform[3]) || 10 }));
 
 // PDF text comes in loose pieces. Put the pieces that sit on the same line back together, left to right.
 export function toLines(items) {

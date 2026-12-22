@@ -185,6 +185,8 @@
   show_math: ["developer_units_counted", "units_hoa_owned", "largest_other_owner"]
   flag_level: "clear"
   explanation: "One owner appears to hold more than 2 units, which is the limit for a project this size. A purchase may still be possible if that owner holds 49% or less, is selling units, is current on dues, and there are no special assessments."
+  partial_when: "units_developer_owned > limit"
+  partial_explanation: "The developer appears to own more than 2 units. Vacant units that are for sale may not count, and the documents you added don't show how many there are."
   lender_may_request:
     - "List of units held by that owner, and how each one is used"
     - "Leases for rented units"
@@ -205,6 +207,8 @@
   show_math: ["developer_units_counted / total_units", "units_hoa_owned / total_units", "largest_other_owner / total_units"]
   flag_level: "clear"
   explanation: "One owner appears to hold more than 20% of the units. A purchase may still be possible if that owner holds 49% or less, is selling units, is current on dues, and there are no special assessments."
+  partial_when: "units_developer_owned / total_units * 100 > limit"
+  partial_explanation: "The developer appears to own more than 20% of the units. Vacant units that are for sale may not count, and the documents you added don't show how many there are."
   lender_may_request:
     - "List of units held by that owner, and how each one is used"
     - "Leases for rented units"
@@ -225,6 +229,8 @@
   show_math: ["developer_units_counted / total_units", "units_hoa_owned / total_units", "largest_other_owner / total_units"]
   flag_level: "clear"
   explanation: "One owner appears to hold more than 25% of the units. A purchase may still be possible if that owner holds 49% or less, is selling units, is current on dues, and there are no special assessments."
+  partial_when: "units_developer_owned / total_units * 100 > limit"
+  partial_explanation: "The developer appears to own more than 25% of the units. Vacant units that are for sale may not count, and the documents you added don't show how many there are."
   lender_may_request:
     - "List of units held by that owner, and how each one is used"
     - "Leases for rented units"
@@ -434,6 +440,8 @@
   show_math: ["budget_reserves / budget_dues_income"]
   flag_level: "clear"
   explanation: "The budget appears to put less than 10% of dues income into reserves, and a reserve study doesn't appear to make up for it."
+  partial_when: "reserve_percent < limit"
+  partial_explanation: "The budget puts less than 10% of dues income into reserves. A recent reserve study may make up for it, but the documents you added don't show that."
   lender_may_request:
     - "The board's plan for funding reserves"
     - "The current reserve study"
@@ -471,6 +479,8 @@
   show_math: ["budget_reserves / budget_dues_income"]
   flag_level: "clear"
   explanation: "The budget appears to put less than 10% of dues income into reserves, and a reserve study or a working capital fund doesn't appear to make up for it."
+  partial_when: "reserve_percent < limit"
+  partial_explanation: "The budget puts less than 10% of dues income into reserves. A recent reserve study may make up for it, but the documents you added don't show that."
   lender_may_request:
     - "The board's plan for funding reserves"
     - "The current reserve study"
@@ -511,6 +521,8 @@
   show_math: ["budget_reserves / budget_dues_income"]
   flag_level: "clear"
   explanation: "The budget appears to put less than 15% of dues income into reserves, and a reserve study or a working capital fund doesn't appear to make up for it."
+  partial_when: "reserve_percent < limit"
+  partial_explanation: "The budget puts less than 15% of dues income into reserves. That matters for loan applications dated January 4, 2027 or later. A recent reserve study may make up for it, but the documents you added don't show that."
   lender_may_request:
     - "The board's plan for funding reserves"
     - "The current reserve study"
@@ -581,6 +593,8 @@
   show_math: ["budget_reserves", "study_recommended", "study_shortfall"]
   flag_level: "potential"
   explanation: "The budget puts less into reserves than the reserve study recommends. The lender may question whether reserves are adequate."
+  partial_when: "study_shortfall > 0"
+  partial_explanation: "The budget puts less into reserves than the reserve study recommends. Make sure both are for the same year."
   lender_may_request:
     - "The board's explanation or funding plan"
   request_from: ["HOA", "Management company"]
@@ -627,6 +641,8 @@
   show_math: ["income_business / budget_total_income"]
   flag_level: "clear"
   explanation: "More than 10% of the HOA's budgeted income appears to come from businesses open to the public."
+  partial_when: "hoa_other_income == 'yes'"
+  partial_explanation: "The HOA earns money from a business, parking or rentals. The lender will want to know how much of the budget it makes up."
   lender_may_request:
     - "Breakdown of the HOA's income by source"
     - "Agreements or leases behind that income"
@@ -663,6 +679,8 @@
   show_math: ["income_parking / budget_total_income"]
   flag_level: "clear"
   explanation: "More than 10% of the HOA's budgeted income appears to come from commercial parking."
+  partial_when: "hoa_other_income == 'yes'"
+  partial_explanation: "The HOA earns money from a business, parking or rentals. The lender will want to know how much comes from commercial parking."
   lender_may_request:
     - "Breakdown of the HOA's income by source"
     - "Agreements or leases behind that income"
@@ -1036,6 +1054,8 @@
   show_math: ["largest_deductible / master_coverage", "unit_deductible"]
   flag_level: "clear"
   explanation: "A deductible appears to be over the limit of 5% of the coverage per occurrence, or $50,000 per unit."
+  partial_when: "deductible_percent > 5 or unit_deductible > 50000"
+  partial_explanation: "A deductible appears to be over the limit of 5% of the coverage per occurrence, or $50,000 per unit. A buy-back policy may make up for it."
   lender_may_request:
     - "Deductible schedule"
     - "Deductible buy-back policy, if there is one"
@@ -1254,6 +1274,8 @@
   flag_when: "flood_policy == 'no'"
   flag_level: "clear"
   explanation: "The building appears to be in a flood zone, and the HOA has no flood policy."
+  partial_when: "flood_policy == 'no'"
+  partial_explanation: "The building appears to be in a flood zone, and the HOA has no flood policy. If the unit is detached, the owner's own flood policy may be used."
   lender_may_request:
     - "Flood policy declarations page"
   request_from: ["Insurance provider"]
@@ -1289,6 +1311,8 @@
   show_math: ["flood_coverage", "flood_required"]
   flag_level: "clear"
   explanation: "The flood coverage appears to be too low. It should be 80% of the cost to rebuild, or the NFIP maximum per unit, whichever is less."
+  partial_when: "flood_coverage < flood_required"
+  partial_explanation: "The flood coverage appears to be lower than 80% of the cost to rebuild or the NFIP maximum per unit, whichever is less. Different rules apply if the unit is detached or the project has 2 to 4 units."
   lender_may_request:
     - "Flood policy declarations page"
   request_from: ["Insurance provider"]
@@ -1307,6 +1331,8 @@
   show_math: ["flood_unit_share", "flood_unit_needed"]
   flag_level: "potential"
   explanation: "The HOA's flood policy meets the 80% test but may leave the unit short. The borrower may need their own flood policy for the difference. The exact amount also depends on the loan."
+  partial_when: "flood_coverage >= flood_required and flood_unit_share < flood_unit_needed"
+  partial_explanation: "The HOA's flood policy may leave the unit short. The borrower may need their own flood policy for the difference."
   lender_may_request:
     - "Flood policy for the unit"
   request_from: ["Borrower's insurance agent"]
@@ -1454,6 +1480,8 @@
   show_math: ["fidelity_amount", "three_months_dues", "most_funds_held"]
   flag_level: "clear"
   explanation: "The fidelity coverage appears to be too low. With a financial control, it should be three months of dues. Without one, it should be the most money held at one time. The lender may accept a state's own fidelity insurance requirement instead."
+  partial_when: "fidelity_amount < three_months_dues and three_months_dues > 5000"
+  partial_explanation: "The fidelity coverage appears to be less than three months of dues. It may need to be higher, depending on the HOA's financial controls. This applies to projects with more than 20 units."
   lender_may_request:
     - "Fidelity or crime certificate with enough coverage"
     - "Proof of the financial controls"
@@ -1473,6 +1501,8 @@
   show_math: ["fidelity_amount", "three_months_dues", "most_funds_held"]
   flag_level: "clear"
   explanation: "The fidelity coverage appears to be too low. If the project documents require a financial control, it should be three months of dues. Otherwise, it should be the most money held at one time. The lender may accept a state's own fidelity insurance requirement instead."
+  partial_when: "fidelity_amount < three_months_dues and three_months_dues > 5000"
+  partial_explanation: "The fidelity coverage appears to be less than three months of dues. It may need to be higher, depending on the HOA's financial controls. This applies to projects with more than 20 units."
   lender_may_request:
     - "Fidelity or crime certificate with enough coverage"
     - "Proof of the financial controls"
@@ -1525,6 +1555,8 @@
   flag_when: "(repair_critical_element == 'yes' or repair_leaks_mold == 'yes' or repair_deterioration == 'yes' or failed_inspection == 'yes' or unfunded_repairs == 'yes') and repairs_isolated == 'no'"
   flag_level: "clear"
   explanation: "The project may be in need of critical repairs. The lender will determine whether it is."
+  partial_when: "repair_critical_element == 'yes' or repair_leaks_mold == 'yes' or repair_deterioration == 'yes' or failed_inspection == 'yes' or unfunded_repairs == 'yes'"
+  partial_explanation: "The project has a repair or safety problem. The lender will need to know whether it is critical."
   lender_may_request:
     - "Engineer's report"
     - "Repair contracts and funding plan"
@@ -1712,6 +1744,8 @@
   flag_when: "sa_critical_repair == 'not sure'"
   flag_level: "potential"
   explanation: "A special assessment may pay for a critical repair. The lender will decide."
+  partial_when: "special_assessments == 'yes'"
+  partial_explanation: "The lender will ask whether this pays for a critical repair, and whether the work is finished."
   lender_may_request:
     - "Special assessment details"
     - "Engineer's report"
@@ -1816,6 +1850,8 @@
   show_math: ["case_amount / reserve_balance"]
   flag_level: "potential"
   explanation: "This legal case may be minor. The lender decides."
+  partial_when: "hoa_litigation == 'yes'"
+  partial_explanation: "The HOA is part of a legal case. The lender will need the details to decide whether it matters."
   lender_may_request:
     - "Filed court complaint, or the latest amended one"
     - "Recent attorney opinion letter. It should give the reason for the case, and say whether the insurer is defending it and is likely to cover the cost"
@@ -2261,6 +2297,8 @@
   flag_when: "amenities_shared_agreement == 'no'"
   flag_level: "clear"
   explanation: "The unit owners don't appear to be the only owners and users of the common areas and amenities."
+  partial_when: "owners_own_amenities == 'no'"
+  partial_explanation: "The unit owners don't appear to be the only owners and users of the common areas and amenities. An agreement to share them with other associations may make up for it."
   lender_may_request:
     - "Shared amenities agreement, or the lease"
     - "Filed condominium declaration"
@@ -2409,6 +2447,8 @@
   flag_when: "phase_finished == 'no'"
   flag_level: "clear"
   explanation: "The unit's phase, or an earlier one, doesn't appear to be finished."
+  partial_when: "project_complete == 'no'"
+  partial_explanation: "The project isn't finished. The lender will ask whether the unit's phase, and the ones before it, are done."
   lender_may_request:
     - "Construction status and expected completion date"
   request_from: ["Developer"]
@@ -2508,6 +2548,8 @@
   flag_when: "converted_building == 'yes' and gut_rehab == 'no' and (unit_styles == 'all attached' or unit_styles == 'mix')"
   flag_level: "potential"
   explanation: "May need a PERS review by Fannie Mae. Check with the lender, since lenders may handle this differently."
+  partial_when: "converted_building == 'yes' and gut_rehab == 'no'"
+  partial_explanation: "The building was converted without a full gut rehab. It may need a PERS review by Fannie Mae. Check with the lender."
   lender_may_request:
     - "Architect's or engineer's report for the conversion"
     - "Reserve study"

@@ -1,7 +1,7 @@
 import { loadAll, loadYaml } from "./data.js";
-import { checkUnanswered, runSamples } from "./run-samples.js";
+import { checkDocumentsOnly, checkUnanswered, runSamples } from "./run-samples.js";
 import { h } from "./dom.js";
-import { findAnswers } from "./find.js";
+import { coverage, detectType, findAnswers } from "./find.js";
 import { readPdf } from "./pdf.js";
 
 const out = document.getElementById("out");
@@ -30,7 +30,10 @@ async function documentTests(engine) {
   };
   for (const t of tests.files) {
     const response = await fetch(`samples/${t.file}`, { cache: "no-cache" });
-    compare(t.file, t.type, await readPdf(await response.blob()), t);
+    const doc = await readPdf(await response.blob());
+    const type = detectType(doc.pages);
+    if ((type || "nothing") !== (t.detected || t.type)) failures.push(`${t.file}: looks like "${type}", expected "${t.detected || t.type}"`);
+    compare(t.file, t.type, doc, t);
   }
   for (const t of tests.wording) compare(t.name, t.type, { pages: [{ number: 1, lines: t.lines, blank: false }], fields: {} }, t);
   return { count: tests.files.length + tests.wording.length, failures };
@@ -42,8 +45,10 @@ try {
   if (engine) {
     const a = runSamples(engine, samples);
     const b = checkUnanswered(engine, data.questions, samples);
+    // Every combination of documents for one in eight projects, to keep this page quick.
+    const d = checkDocumentsOnly(engine, data.questions, samples, coverage, 0, 8);
     const c = await documentTests(engine);
-    parts.push(report("Made-up projects", a.count, a.failures), report("Unanswered questions never pass", b.count, b.failures), report("Reading documents", c.count, c.failures));
+    parts.push(report("Made-up projects", a.count, a.failures), report("Unanswered questions never pass", b.count, b.failures), report("Only the added documents are reviewed", d.count, d.failures), report("Reading documents", c.count, c.failures));
   }
   out.replaceChildren(...parts);
 } catch (e) {
