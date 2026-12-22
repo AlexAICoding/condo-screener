@@ -3,6 +3,7 @@
 #
 # "Don't know" is added to every question automatically.
 # ask_when: only ask if this is true. A question that isn't asked doesn't count as unanswered.
+# If it asks for a number, it counts as 0.
 
 # ---------- Group 1: project type and waiver ----------
 
@@ -66,20 +67,51 @@
   answer_type: "yes_no"
   form_1076_line: "II.2"
 
-- id: "developer_rental_units"
-  section: "Project"
-  text: "How many units is the developer holding back as rentals?"
-  help: "Fannie Mae may still treat a project as established at 80% sold if the rest are developer rentals."
+- id: "units_developer_owned"
+  section: "Ownership"
+  text: "How many units does the developer still own?"
+  help: "Include units held by the sponsor or a related company, whether for sale or rented. Leave out units already under contract to a buyer."
   answer_type: "number"
-  ask_when: "units_sold / total_units * 100 >= 80 and units_sold / total_units * 100 < 90"
-  form_1076_line: "V.1"
+  form_1076_line: "V.2"
+
+- id: "developer_for_sale_vacant"
+  section: "Ownership"
+  text: "Of the developer's units, how many are vacant and being actively marketed for sale?"
+  help: "A unit with a tenant doesn't count here, even if it is for sale."
+  answer_type: "number"
+  ask_when: "units_developer_owned > 0"
+  form_1076_line: ""
+
+- id: "developer_market_rentals"
+  section: "Ownership"
+  text: "Of the developer's units, how many are rented at market rent?"
+  help: ""
+  answer_type: "number"
+  ask_when: "units_developer_owned > 0"
+  form_1076_line: "V.2"
+
+- id: "developer_rent_regulated"
+  section: "Ownership"
+  text: "Of the developer's units, how many are rent-controlled or rent-stabilized?"
+  help: "Include units under non-eviction rules. The next question asks about those."
+  answer_type: "number"
+  ask_when: "units_developer_owned > 0"
+  form_1076_line: "V.2"
+
+- id: "developer_non_evict"
+  section: "Ownership"
+  text: "Of those rent-controlled or rent-stabilized units, how many are under non-eviction rules?"
+  help: "These tenants can't be removed under the rent regulation. If you don't know, choose Don't know."
+  answer_type: "number"
+  ask_when: "developer_rent_regulated > 0"
+  form_1076_line: ""
 
 - id: "developer_dues_current"
-  section: "Project"
+  section: "Ownership"
   text: "Are HOA dues paid up to date on the developer's units?"
-  help: ""
+  help: "Fannie Mae may still treat a project as established at 80% sold if the rest are developer rentals and the dues are current."
   answer_type: "yes_no"
-  ask_when: "developer_rental_units > 0"
+  ask_when: "units_sold / total_units * 100 >= 80 and units_sold / total_units * 100 < 90 and developer_rental_units > 0"
   form_1076_line: ""
 
 - id: "special_assessments"
@@ -131,3 +163,54 @@
   answer_type: "choice"
   choices: ["none", "1 to 6 months", "7 to 12 months", "more than 12 months"]
   form_1076_line: "IV.2"
+
+# ---------- Group 2: ownership, unit counts and late dues ----------
+
+- id: "units_hoa_owned"
+  section: "Ownership"
+  text: "How many units does the HOA own?"
+  help: "For example, a unit for an on-site manager."
+  answer_type: "number"
+  form_1076_line: "V.1"
+
+- id: "largest_other_owner"
+  section: "Ownership"
+  text: "Not counting the developer or the HOA, how many units does the largest single owner hold?"
+  help: "One person, company, partnership or investor group. Leave out units a non-profit holds for affordable housing, units in affordable housing programs, and units a college holds for workforce housing."
+  answer_type: "number"
+  form_1076_line: "V.2"
+
+- id: "units_owner_occupied"
+  section: "Ownership"
+  text: "How many units are sold or under contract to owner-occupants?"
+  help: "People who live there as their main home."
+  answer_type: "number"
+  form_1076_line: "V.1"
+
+- id: "units_second_home"
+  section: "Ownership"
+  text: "How many units are sold or under contract to second-home owners?"
+  help: ""
+  answer_type: "number"
+  form_1076_line: "V.1"
+
+- id: "units_investor"
+  section: "Ownership"
+  text: "How many units are sold or under contract to investors?"
+  help: "Leave out units owned by the developer or the HOA."
+  answer_type: "number"
+  form_1076_line: "V.1"
+
+- id: "units_late_60"
+  section: "Late dues"
+  text: "How many units are 60 or more days late on HOA dues?"
+  help: "Count units, not owners. One owner may be late on several units."
+  answer_type: "number"
+  form_1076_line: "IV.1"
+
+- id: "units_late_30"
+  section: "Late dues"
+  text: "How many units are 30 to 59 days late on HOA dues?"
+  help: "Many questionnaires don't ask this. If yours doesn't, choose Don't know. It won't change the result."
+  answer_type: "number"
+  form_1076_line: ""

@@ -207,7 +207,7 @@ Any "Don't know" answer gives **Needs more information** for the type. The tool 
 - second homes
 - investor or rental units
 - HOA-owned units
-- developer-owned units, sold or unsold
+- units the developer still owns, for sale or rented. Units under contract to a buyer are counted with the buyers
 
 **Tally check:**
 - The tool adds up the breakdown and compares it with the total units on the questionnaire.
@@ -221,7 +221,7 @@ Any "Don't know" answer gives **Needs more information** for the type. The tool 
 
 **These counts also feed other rules:**
 - investor plus second-home share (the condotel indicator at 75%+)
-- single-entity ownership (developer and HOA units: Fannie 20%, Freddie 25% for 21+ units)
+- single-entity ownership (developer and HOA units, each checked on its own: Fannie 20%, Freddie 25% for 21+ units)
 - the "Established" sold test
 
 ### Single-entity ownership
@@ -234,6 +234,7 @@ When the developer, sponsor or a related entity holds units, the tool asks how m
 | Held as **market-rate rentals** | **Yes** |
 | **Rent-controlled or rent-stabilized**, without non-eviction protection | **Yes** |
 | **Non-evict**: under non-eviction rent regulation, so the tenant can't be removed | No |
+| **Not accounted for**, such as vacant but not for sale | **Yes**, until the HOA explains them |
 
 **Calculation shown:** "Developer units that count: 4 market-rate + 2 rent-stabilized = 6 ÷ 40 total units = 15%. Limit: Fannie 20%, Freddie 25% (21+ units)." Smaller projects use the unit-count limits: 2 units for 5–10 units in a master association, or for 11–20 units.
 
@@ -245,7 +246,12 @@ When the developer, sponsor or a related entity holds units, the tool asks how m
 | Non-evict units exist | Note: "Not counted toward the single-entity limit. The lender may still ask for a list of these units and their status." |
 | The breakdown doesn't add up to the developer's total units | Note, the same as the occupancy tally check. Editable in the Information used panel |
 
-Any other single owner (investor, partnership, company) counts with all of its units.
+Any other single owner (investor, partnership, company) counts with all of its units, except units held for affordable
+housing or a college's workforce housing.
+
+**Purchase exception:** both guides may allow a purchase over the limit if it reduces that owner's share, the owner holds
+49% or less and is marketing units, dues are current, and there are no special assessments. The flag still shows, and its
+message mentions this.
 
 **What the guides say** (Fannie B4-2.1-03, Freddie 5701.3(j)): vacant units being marketed for sale, and affordable-housing units, including those under non-eviction rent regulation, may be left out. Leased units otherwise count.
 
@@ -616,6 +622,7 @@ site so documents can be read in the browser. It will be hosted on GitHub Pages.
 |---|---|
 | `rules.yaml` | Every rule, tagged Fannie, Freddie or Both. See [RULES-TEMPLATE.md](RULES-TEMPLATE.md) |
 | `questions.yaml` | Each question, written once and shared by many rules |
+| `calculations.yaml` | Numbers worked out from the answers, such as developer units that count |
 | `project-types.yaml` | How the project type and review waiver are worked out for each agency |
 | `guides.yaml` | Guide version dates, the disclosure and the structural documents notice |
 | `standard-requests.yaml` | The "Typically requested" list |

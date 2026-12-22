@@ -1,0 +1,22 @@
+# Numbers the tool works out from the answers. Rules can use these by name, just like answers.
+# If any answer a calculation needs is unanswered, the calculation is unanswered too.
+
+- id: "developer_units_counted"
+  label: "Developer units that count toward the single-owner limit"
+  formula: "units_developer_owned - developer_for_sale_vacant - developer_non_evict"
+
+- id: "developer_rental_units"
+  label: "Developer rentals"
+  formula: "developer_market_rentals + developer_rent_regulated"
+
+- id: "developer_split_total"
+  label: "Developer units accounted for"
+  formula: "developer_for_sale_vacant + developer_market_rentals + developer_rent_regulated"
+
+- id: "occupancy_total"
+  label: "Units in the occupancy breakdown"
+  formula: "units_owner_occupied + units_second_home + units_investor + units_hoa_owned + units_developer_owned"
+
+- id: "units_late_30_or_more"
+  label: "Units 30 or more days late"
+  formula: "units_late_60 + units_late_30"

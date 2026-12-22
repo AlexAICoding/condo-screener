@@ -42,11 +42,12 @@ Lines that start with `#` are notes to yourself. The tool ignores them.
 | `topic` | The heading it appears under, such as `Ownership` |
 | `guide_section` | Where the rule comes from, such as `B4-2.1-03` |
 | `effective_date` | The date of that guide section, as `YYYY-MM-DD`. A future date puts the rule on the Watch list |
-| `applies_when` | Which projects it covers. `{}` means every project |
+| `applies_when` | Which projects it covers. `{}` means every project. Otherwise use `min_units`, `max_units` or `condition` |
 | `runs_if_waived` | `yes` if the check still runs when the project review may be waived. Leave the line out for `no` |
-| `questions` | The questions it needs. If any is unanswered, the result is "Needs more information" |
+| `questions` | The questions it needs. If the answers given already trigger the flag, it shows. Otherwise, if any is unanswered, the result is "Needs more information". Notes and the Watch list never change the result, so an unanswered question there doesn't either |
 | `limit` | The number in the guide. Leave this line out if there isn't one |
 | `flag_when` | What triggers the flag. Put answers in 'single quotes', such as `'yes'` |
+| `show_math` | Numbers to show with the result, such as units ÷ total units. Leave the line out if there aren't any |
 | `flag_level` | See the next table |
 | `explanation` | The plain-English message the user sees |
 | `lender_may_request` | Documents or answers a lender may want |
@@ -72,9 +73,9 @@ One owner holding too many units. Fannie Mae and Freddie Mac have different limi
   effective_date: "2026-11-04"
   applies_when:
     min_units: 21
-  questions: ["total_units", "largest_owner_counted_units"]
+  questions: ["total_units", "largest_other_owner"]
   limit: 20
-  flag_when: "largest_owner_counted_units / total_units * 100 > limit"
+  flag_when: "largest_other_owner / total_units * 100 > limit"
   flag_level: "clear"
   explanation: "One owner appears to hold more than 20% of the units."
   lender_may_request:
@@ -89,9 +90,9 @@ One owner holding too many units. Fannie Mae and Freddie Mac have different limi
   effective_date: "2026-05-06"
   applies_when:
     min_units: 21
-  questions: ["total_units", "largest_owner_counted_units"]
+  questions: ["total_units", "largest_other_owner"]
   limit: 25
-  flag_when: "largest_owner_counted_units / total_units * 100 > limit"
+  flag_when: "largest_other_owner / total_units * 100 > limit"
   flag_level: "clear"
   explanation: "One owner appears to hold more than 25% of the units."
   lender_may_request:
@@ -161,7 +162,12 @@ Questions live in `questions.yaml`. Each is written once, and many rules can use
 Every question automatically gets a "Don't know" choice.
 
 Add `ask_when` to ask a question only in some cases, such as `ask_when: "unit_styles == 'mix'"`. A question that isn't
-asked doesn't count as unanswered.
+asked doesn't count as unanswered, and a number that isn't asked for counts as 0.
+
+## Calculated numbers
+
+`calculations.yaml` holds numbers the tool works out from the answers, such as the developer units that count toward the
+single-owner limit. Rules use them by name, just like answers.
 
 ## Before adding a rule
 

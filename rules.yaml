@@ -119,3 +119,165 @@
     - "The state law that applies"
   request_from: ["HOA", "Management company", "HOA attorney"]
   owner_checked: "no"
+
+# ---------- Group 2: ownership, unit counts and late dues ----------
+# These don't run when the project review may be waived.
+
+- id: "both-single-entity-small"
+  agency: "Both"
+  topic: "Ownership"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(j)"
+  effective_date: "2026-11-04"
+  applies_when:
+    min_units: 5
+    max_units: 20
+    condition: "total_units >= 11 or larger_development == 'master association'"
+  questions: ["total_units", "units_developer_owned", "developer_for_sale_vacant", "developer_non_evict", "units_hoa_owned", "largest_other_owner", "larger_development"]
+  limit: 2
+  flag_when: "developer_units_counted > limit or units_hoa_owned > limit or largest_other_owner > limit"
+  show_math: ["developer_units_counted", "units_hoa_owned", "largest_other_owner"]
+  flag_level: "clear"
+  explanation: "One owner appears to hold more than 2 units, which is the limit for a project this size. A purchase may still be possible if that owner holds 49% or less, is selling units, is current on dues, and there are no special assessments."
+  lender_may_request:
+    - "List of units held by that owner, and how each one is used"
+    - "Leases for rented units"
+    - "Proof that units left out of the count are for sale or under non-eviction rules"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "fannie-single-entity-21-plus"
+  agency: "Fannie"
+  topic: "Ownership"
+  guide_section: "B4-2.1-03"
+  effective_date: "2026-11-04"
+  applies_when:
+    min_units: 21
+  questions: ["total_units", "units_developer_owned", "developer_for_sale_vacant", "developer_non_evict", "units_hoa_owned", "largest_other_owner"]
+  limit: 20
+  flag_when: "developer_units_counted / total_units * 100 > limit or units_hoa_owned / total_units * 100 > limit or largest_other_owner / total_units * 100 > limit"
+  show_math: ["developer_units_counted / total_units", "units_hoa_owned / total_units", "largest_other_owner / total_units"]
+  flag_level: "clear"
+  explanation: "One owner appears to hold more than 20% of the units. A purchase may still be possible if that owner holds 49% or less, is selling units, is current on dues, and there are no special assessments."
+  lender_may_request:
+    - "List of units held by that owner, and how each one is used"
+    - "Leases for rented units"
+    - "Proof that units left out of the count are for sale or under non-eviction rules"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-single-entity-21-plus"
+  agency: "Freddie"
+  topic: "Ownership"
+  guide_section: "5701.3(j)"
+  effective_date: "2026-05-06"
+  applies_when:
+    min_units: 21
+  questions: ["total_units", "units_developer_owned", "developer_for_sale_vacant", "developer_non_evict", "units_hoa_owned", "largest_other_owner"]
+  limit: 25
+  flag_when: "developer_units_counted / total_units * 100 > limit or units_hoa_owned / total_units * 100 > limit or largest_other_owner / total_units * 100 > limit"
+  show_math: ["developer_units_counted / total_units", "units_hoa_owned / total_units", "largest_other_owner / total_units"]
+  flag_level: "clear"
+  explanation: "One owner appears to hold more than 25% of the units. A purchase may still be possible if that owner holds 49% or less, is selling units, is current on dues, and there are no special assessments."
+  lender_may_request:
+    - "List of units held by that owner, and how each one is used"
+    - "Leases for rented units"
+    - "Proof that units left out of the count are for sale or under non-eviction rules"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-non-evict-units"
+  agency: "Both"
+  topic: "Ownership"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(j)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["developer_rent_regulated", "developer_non_evict"]
+  flag_when: "developer_non_evict > 0"
+  flag_level: "note"
+  explanation: "The developer holds units under non-eviction rules. They are not counted toward the single-owner limit, but the lender may still ask about them."
+  lender_may_request:
+    - "List of non-evict units and their status"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-developer-split-mismatch"
+  agency: "Both"
+  topic: "Ownership"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(j)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["units_developer_owned", "developer_for_sale_vacant", "developer_market_rentals", "developer_rent_regulated"]
+  flag_when: "developer_split_total != units_developer_owned"
+  show_math: ["developer_split_total", "units_developer_owned"]
+  flag_level: "note"
+  explanation: "The developer's units don't add up. Any unit not accounted for is counted toward the single-owner limit."
+  lender_may_request:
+    - "Corrected list of the developer's units and how each one is used"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-occupancy-mismatch"
+  agency: "Both"
+  topic: "Unit counts"
+  guide_section: "Form 1076, V.1"
+  effective_date: "2021-12-01"
+  applies_when: {}
+  questions: ["total_units", "units_owner_occupied", "units_second_home", "units_investor", "units_hoa_owned", "units_developer_owned"]
+  flag_when: "occupancy_total != total_units"
+  show_math: ["occupancy_total", "total_units"]
+  flag_level: "note"
+  explanation: "The occupancy breakdown doesn't match the total number of units. The lender may question the questionnaire's accuracy."
+  lender_may_request:
+    - "Corrected questionnaire"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-late-dues-60"
+  agency: "Both"
+  topic: "Late dues"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(c) and 5701.6(c)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["total_units", "units_late_60"]
+  limit: 15
+  flag_when: "units_late_60 / total_units * 100 > limit"
+  show_math: ["units_late_60 / total_units"]
+  flag_level: "clear"
+  explanation: "More than 15% of the units appear to be 60 or more days late on HOA dues."
+  lender_may_request:
+    - "Current delinquency report"
+  request_from: ["Management company", "HOA"]
+  owner_checked: "no"
+
+- id: "both-late-dues-30"
+  agency: "Both"
+  topic: "Late dues"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(c) and 5701.6(c)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["total_units", "units_late_60", "units_late_30"]
+  limit: 15
+  flag_when: "units_late_30 > 0 and units_late_30_or_more / total_units * 100 <= limit"
+  show_math: ["units_late_30_or_more / total_units"]
+  flag_level: "watch"
+  explanation: "Some units are 30 days late. If they stay unpaid, they become 60-day lates."
+  lender_may_request: []
+  request_from: ["Management company", "HOA"]
+  owner_checked: "no"
+
+- id: "both-late-dues-could-exceed"
+  agency: "Both"
+  topic: "Late dues"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(c) and 5701.6(c)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["total_units", "units_late_60", "units_late_30"]
+  limit: 15
+  flag_when: "units_late_60 / total_units * 100 <= limit and units_late_30_or_more / total_units * 100 > limit"
+  show_math: ["units_late_30_or_more / total_units"]
+  flag_level: "watch"
+  explanation: "If the 30-day lates aren't paid, more than 15% of the units could become 60 days late. That could become a red flag."
+  lender_may_request:
+    - "Updated delinquency report closer to closing"
+  request_from: ["Management company", "HOA"]
+  owner_checked: "no"

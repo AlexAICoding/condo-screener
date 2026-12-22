@@ -8,6 +8,7 @@ usual_answers: &usual
   project_complete: "yes"
   more_phases: "no"
   owners_control_hoa: "yes"
+  units_developer_owned: 0
   special_assessments: "no"
   fannie_known_status: "no"
   freddie_known_status: "no"
@@ -15,28 +16,36 @@ usual_answers: &usual
   terminating_or_insolvent: "no"
   manufactured_homes: "no"
   lender_owes_unpaid_dues: "none"
+  units_hoa_owned: 0
+  largest_other_owner: 1
+  units_owner_occupied: 70
+  units_second_home: 10
+  units_investor: 20
+  units_late_60: 0
+  units_late_30: 0
 
+# "expect" is the project type and the most serious result. "triggers" is the exact list of rules that should show.
 projects:
   - name: "Sold-out 100 units"
     answers: {}
     expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
   - name: "80% sold, no developer rentals"
-    answers: {units_sold: 80, developer_rental_units: 0}
+    answers: {units_sold: 80, units_developer_owned: 20, developer_for_sale_vacant: 20, developer_market_rentals: 0, developer_rent_regulated: 0}
     expect: {Fannie: ["new", "no flags"], Freddie: ["established", "no flags"]}
   - name: "80% sold, 20 developer rentals"
-    answers: {units_sold: 80, developer_rental_units: 20, developer_dues_current: "yes"}
+    answers: {units_sold: 80, units_developer_owned: 20, developer_for_sale_vacant: 0, developer_market_rentals: 20, developer_rent_regulated: 0, developer_dues_current: "yes"}
     expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
   - name: "Same, but with a special assessment"
-    answers: {units_sold: 80, developer_rental_units: 20, developer_dues_current: "yes", special_assessments: "yes"}
+    answers: {units_sold: 80, units_developer_owned: 20, developer_for_sale_vacant: 0, developer_market_rentals: 20, developer_rent_regulated: 0, developer_dues_current: "yes", special_assessments: "yes"}
     expect: {Fannie: ["new", "no flags"], Freddie: ["established", "no flags"]}
   - name: "Exactly 90% sold"
-    answers: {units_sold: 90}
+    answers: {units_sold: 90, units_developer_owned: 10, developer_for_sale_vacant: 10, developer_market_rentals: 0, developer_rent_regulated: 0}
     expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
   - name: "74% sold"
-    answers: {units_sold: 74}
+    answers: {units_sold: 74, units_developer_owned: 26, developer_for_sale_vacant: 26, developer_market_rentals: 0, developer_rent_regulated: 0}
     expect: {Fannie: ["new", "no flags"], Freddie: ["new", "no flags"]}
   - name: "Units sold not known"
-    answers: {units_sold: null, developer_rental_units: null, developer_dues_current: null}
+    answers: {units_sold: null}
     expect: {Fannie: ["unknown", "needs info"], Freddie: ["unknown", "needs info"]}
   - name: "4 units"
     answers: {total_units: 4, units_sold: 4}
@@ -74,3 +83,92 @@ projects:
   - name: "Lender owes 9 months of dues"
     answers: {lender_owes_unpaid_dues: "7 to 12 months"}
     expect: {Fannie: ["established", "potential"], Freddie: ["established", "no flags"]}
+
+  # Group 2
+  - name: "40 units, one investor owns 9 (22.5%)"
+    answers: {total_units: 40, units_sold: 40, largest_other_owner: 9, units_owner_occupied: 25, units_second_home: 5, units_investor: 10}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["fannie-single-entity-21-plus"], Freddie: []}
+  - name: "100 units, one investor owns exactly 20"
+    answers: {largest_other_owner: 20}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "100 units, one investor owns 26"
+    answers: {largest_other_owner: 26, units_owner_occupied: 64, units_second_home: 10, units_investor: 26}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["fannie-single-entity-21-plus"], Freddie: ["freddie-single-entity-21-plus"]}
+  - name: "15 units, one investor owns 2"
+    answers: {total_units: 15, units_sold: 15, largest_other_owner: 2, units_owner_occupied: 10, units_second_home: 2, units_investor: 3}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "15 units, one investor owns 3"
+    answers: {total_units: 15, units_sold: 15, largest_other_owner: 3, units_owner_occupied: 10, units_second_home: 2, units_investor: 3}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-single-entity-small"], Freddie: ["both-single-entity-small"]}
+  - name: "8 units in a master association, one investor owns 3"
+    answers: {total_units: 8, units_sold: 8, larger_development: 'master association', largest_other_owner: 3, units_owner_occupied: 5, units_second_home: 0, units_investor: 3}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-single-entity-small"], Freddie: ["both-single-entity-small"]}
+  - name: "4 waived units, one investor owns 3"
+    answers: {total_units: 4, units_sold: 4, largest_other_owner: 3}
+    expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Developer has 30: 10 for sale, 10 market, 10 rent-stabilized without non-evict"
+    answers: {units_sold: 70, units_developer_owned: 30, units_owner_occupied: 50, units_second_home: 5, units_investor: 15, developer_for_sale_vacant: 10, developer_market_rentals: 10, developer_rent_regulated: 10, developer_non_evict: 0}
+    expect: {Fannie: ["new", "no flags"], Freddie: ["new", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Developer has 30: 22 rented, 8 for sale"
+    answers: {units_sold: 70, units_developer_owned: 30, units_owner_occupied: 50, units_second_home: 5, units_investor: 15, developer_for_sale_vacant: 8, developer_market_rentals: 12, developer_rent_regulated: 10, developer_non_evict: 0}
+    expect: {Fannie: ["new", "clear"], Freddie: ["new", "no flags"]}
+    triggers: {Fannie: ["fannie-single-entity-21-plus"], Freddie: []}
+  - name: "Developer has 30, all rent-stabilized, 12 non-evict"
+    answers: {units_sold: 70, units_developer_owned: 30, units_owner_occupied: 50, units_second_home: 5, units_investor: 15, developer_for_sale_vacant: 0, developer_market_rentals: 0, developer_rent_regulated: 30, developer_non_evict: 12}
+    expect: {Fannie: ["new", "no flags"], Freddie: ["new", "no flags"]}
+    triggers: {Fannie: ["both-non-evict-units"], Freddie: ["both-non-evict-units"]}
+  - name: "Developer has 30 rent-stabilized, non-evict not known"
+    answers: {units_sold: 70, units_developer_owned: 30, units_owner_occupied: 50, units_second_home: 5, units_investor: 15, developer_for_sale_vacant: 0, developer_market_rentals: 0, developer_rent_regulated: 30, developer_non_evict: null}
+    expect: {Fannie: ["new", "needs info"], Freddie: ["new", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Developer has 30, only 5 accounted for"
+    answers: {units_sold: 70, units_developer_owned: 30, units_owner_occupied: 50, units_second_home: 5, units_investor: 15, developer_for_sale_vacant: 5, developer_market_rentals: 0, developer_rent_regulated: 0}
+    expect: {Fannie: ["new", "clear"], Freddie: ["new", "no flags"]}
+    triggers: {Fannie: ["fannie-single-entity-21-plus", "both-developer-split-mismatch"], Freddie: ["both-developer-split-mismatch"]}
+  - name: "Developer units not known, but another owner is over both limits"
+    answers: {units_developer_owned: null, largest_other_owner: 30}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["fannie-single-entity-21-plus"], Freddie: ["freddie-single-entity-21-plus"]}
+  - name: "Occupancy adds up to 48 of 50"
+    answers: {total_units: 50, units_sold: 50, units_owner_occupied: 39, units_second_home: 4, units_investor: 5}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-occupancy-mismatch"], Freddie: ["both-occupancy-mismatch"]}
+  - name: "Exactly 15% late 60 days"
+    answers: {units_late_60: 15}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "16% late 60 days"
+    answers: {units_late_60: 16}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-late-dues-60"], Freddie: ["both-late-dues-60"]}
+  - name: "5 late 60 days, 5 late 30 days"
+    answers: {units_late_60: 5, units_late_30: 5}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-late-dues-30"], Freddie: ["both-late-dues-30"]}
+  - name: "10 late 60 days, 8 late 30 days"
+    answers: {units_late_60: 10, units_late_30: 8}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-late-dues-could-exceed"], Freddie: ["both-late-dues-could-exceed"]}
+  - name: "60-day lates not known"
+    answers: {units_late_60: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "30-day lates not on the form"
+    answers: {units_late_30: null}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "4 units, attached or detached not known"
+    answers: {total_units: 4, units_sold: 4, unit_styles: null, subject_unit_detached: null}
+    expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
+  - name: "HOA owns 22 units"
+    answers: {units_hoa_owned: 22, units_owner_occupied: 48}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["fannie-single-entity-21-plus"], Freddie: []}

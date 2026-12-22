@@ -1,7 +1,7 @@
 # How the tool works out the project type and the review waiver, for each agency.
 # This runs before the checks in rules.yaml.
 #
-# If any question that was asked here is unanswered, the answer is "Needs more information".
+# If an unanswered question could change one of these tests, the answer is "Needs more information".
 
 - agency: "Fannie"
   waiver:
