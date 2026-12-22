@@ -1234,9 +1234,10 @@
   topic: "Flood"
   guide_section: "Fannie B7-3-06; Freddie 4703.3"
   effective_date: "2024-02-07"
-  applies_when: {}
+  applies_when:
+    condition: "total_units > 4 and (unit_styles == 'all attached' or subject_unit_detached == 'no')"
   runs_if_waived: "yes"
-  questions: ["flood_zone", "flood_policy", "flood_coverage", "flood_building_cost", "flood_building_units"]
+  questions: ["flood_zone", "flood_policy", "flood_coverage", "flood_building_cost", "flood_building_units", "total_units", "unit_styles", "subject_unit_detached"]
   flag_when: "flood_coverage < flood_required"
   show_math: ["flood_coverage", "flood_required"]
   flag_level: "clear"
@@ -1244,6 +1245,42 @@
   lender_may_request:
     - "Flood policy declarations page"
   request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-flood-unit-short"
+  agency: "Both"
+  topic: "Flood"
+  guide_section: "Fannie B7-3-06; Freddie 4703.3"
+  effective_date: "2024-02-07"
+  applies_when:
+    condition: "total_units > 4 and (unit_styles == 'all attached' or subject_unit_detached == 'no')"
+  runs_if_waived: "yes"
+  questions: ["flood_zone", "flood_policy", "flood_coverage", "flood_building_cost", "flood_building_units", "total_units", "unit_styles", "subject_unit_detached"]
+  flag_when: "flood_coverage >= flood_required and flood_unit_share < flood_unit_needed"
+  show_math: ["flood_unit_share", "flood_unit_needed"]
+  flag_level: "potential"
+  explanation: "The HOA's flood policy meets the 80% test but may leave the unit short. The borrower may need their own flood policy for the difference. The exact amount also depends on the loan."
+  lender_may_request:
+    - "Flood policy for the unit"
+  request_from: ["Borrower's insurance agent"]
+  owner_checked: "no"
+
+- id: "both-flood-small-short"
+  agency: "Both"
+  topic: "Flood"
+  guide_section: "Fannie B7-3-06; Freddie 4703.3"
+  effective_date: "2024-02-07"
+  applies_when:
+    condition: "total_units <= 4 or unit_styles == 'all detached' or subject_unit_detached == 'yes'"
+  runs_if_waived: "yes"
+  questions: ["flood_zone", "flood_policy", "flood_coverage", "flood_building_cost", "flood_building_units", "total_units", "unit_styles", "subject_unit_detached"]
+  flag_when: "flood_unit_share < flood_unit_needed"
+  show_math: ["flood_unit_share", "flood_unit_needed"]
+  flag_level: "potential"
+  explanation: "Detached units and 2 to 4 unit projects follow the flood rules for houses. The HOA's flood policy may leave the unit short, so the borrower may need their own flood policy for the difference. The exact amount also depends on the loan."
+  lender_may_request:
+    - "Flood policy for the unit"
+  request_from: ["Borrower's insurance agent"]
   owner_checked: "no"
 
 - id: "both-flood-contents"
@@ -1273,8 +1310,8 @@
   limit: 25000
   flag_when: "flood_deductible > limit"
   show_math: ["flood_deductible"]
-  flag_level: "potential"
-  explanation: "The flood deductible may be over the NFIP maximum for condo buildings."
+  flag_level: "clear"
+  explanation: "The flood deductible appears to be over the $25,000 NFIP maximum for condo buildings."
   lender_may_request:
     - "Flood policy declarations page"
   request_from: ["Insurance provider"]

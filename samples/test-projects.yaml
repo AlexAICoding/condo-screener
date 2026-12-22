@@ -525,8 +525,8 @@ projects:
     triggers: {Fannie: ["both-shared-policy"], Freddie: ["both-shared-policy", "freddie-shared-terms"]}
   - name: "Flood coverage equals 80% of cost"
     answers: {flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 8000000, flood_building_cost: 10000000, flood_building_units: 50, flood_contents: "yes", flood_deductible: 10000}
-    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
-    triggers: {Fannie: [], Freddie: []}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-flood-unit-short"], Freddie: ["both-flood-unit-short"]}
   - name: "Flood coverage under 80% of cost"
     answers: {flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 7999999, flood_building_cost: 10000000, flood_building_units: 50, flood_contents: "yes", flood_deductible: 10000}
     expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
@@ -534,6 +534,30 @@ projects:
   - name: "Flood coverage at $250,000 per unit"
     answers: {flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 5000000, flood_building_cost: 10000000, flood_building_units: 20, flood_contents: "yes", flood_deductible: 10000}
     expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Flood coverage pays the full cost to rebuild"
+    answers: {flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 10000000, flood_building_cost: 10000000, flood_building_units: 50, flood_contents: "yes", flood_deductible: 10000}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Flood coverage just under the full cost to rebuild"
+    answers: {flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 9999999, flood_building_cost: 10000000, flood_building_units: 50, flood_contents: "yes", flood_deductible: 10000}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-flood-unit-short"], Freddie: ["both-flood-unit-short"]}
+  - name: "Flood deductible of $25,000"
+    answers: {flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 10000000, flood_building_cost: 10000000, flood_building_units: 50, flood_contents: "yes", flood_deductible: 25000}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Flood deductible over $25,000"
+    answers: {flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 10000000, flood_building_cost: 10000000, flood_building_units: 50, flood_contents: "yes", flood_deductible: 25001}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-flood-deductible"], Freddie: ["both-flood-deductible"]}
+  - name: "4 units, flood coverage under 80% of cost"
+    answers: {total_units: 4, units_sold: 4, units_owner_occupied: 4, units_second_home: 0, units_investor: 0, flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 700000, flood_building_cost: 1000000, flood_building_units: 4, flood_contents: "yes", flood_deductible: 10000}
+    expect: {Fannie: ["waived", "potential"], Freddie: ["waived", "potential"]}
+    triggers: {Fannie: ["both-flood-small-short"], Freddie: ["both-flood-small-short"]}
+  - name: "4 units, flood coverage at $250,000 per unit"
+    answers: {total_units: 4, units_sold: 4, units_owner_occupied: 4, units_second_home: 0, units_investor: 0, flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 1000000, flood_building_cost: 2000000, flood_building_units: 4, flood_contents: "yes", flood_deductible: 10000}
+    expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
     triggers: {Fannie: [], Freddie: []}
   - name: "Flood zone, no policy"
     answers: {flood_zone: "yes", nfip_community: "yes", flood_policy: "no"}
@@ -715,8 +739,8 @@ projects:
     triggers: {Fannie: ["both-commercial-space"], Freddie: ["both-commercial-space"]}
   - name: "Flood zone, 20% commercial plus 10% commercial parking"
     answers: {commercial_space: "yes", commercial_sqft: 20000, commercial_parking_sqft: 10000, total_sqft: 100000, flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 8000000, flood_building_cost: 10000000, flood_building_units: 50, flood_contents: "yes", flood_deductible: 10000}
-    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
-    triggers: {Fannie: ["both-commercial-flood"], Freddie: ["both-commercial-flood"]}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-flood-unit-short", "both-commercial-flood"], Freddie: ["both-flood-unit-short", "both-commercial-flood"]}
   - name: "Required golf club membership"
     answers: {mandatory_membership: "yes"}
     expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}

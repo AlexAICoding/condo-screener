@@ -749,7 +749,7 @@
 - id: "flood_zone"
   section: "Flood"
   text: "Is the building in a flood zone that starts with A or V?"
-  help: "The lender's flood certificate shows this."
+  help: "The lender's flood certificate shows this. Fannie Mae also requires flood insurance in protected coastal areas (CBRS or OPA), whatever the zone. If the certificate shows one, tell your lender."
   answer_type: "choice"
   choices: ["yes", "no", "area not mapped"]
   form_1076_line: "VI.1"

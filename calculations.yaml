@@ -38,6 +38,14 @@
   label: "Flood coverage needed: 80% of the cost to rebuild, or $250,000 per unit, whichever is less"
   formula: "min(flood_building_cost * 0.8, flood_building_units * 250000)"
 
+- id: "flood_unit_share"
+  label: "HOA flood coverage per unit"
+  formula: "flood_coverage / flood_building_units"
+
+- id: "flood_unit_needed"
+  label: "Flood coverage each unit may need"
+  formula: "min(flood_building_cost / flood_building_units, 250000)"
+
 - id: "three_months_dues"
   label: "Three months of HOA dues"
   formula: "budget_dues_income / 12 * 3"

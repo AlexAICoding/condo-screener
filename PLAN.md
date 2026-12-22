@@ -518,6 +518,9 @@ These are the candidate insurance rules. Each is checked by the project owner be
 | Policy shared with unaffiliated projects: OK only with a dedicated limit for each project | B7-3-03 | Potential | Full policy plus the schedule of limits (insurance provider) |
 | HOA is the named insured | B7-3-08 | Potential | Declarations page (insurance provider) |
 | Flood (zone A or V): RCBAP covering the subject building, at the lesser of 80% of RC or the NFIP per-unit max. Over 25% commercial means an RCBAP equivalent is needed. Contents covered | B7-3-06 | Red flag | Flood policy declarations; flood determination (insurance provider) |
+| Flood, 5+ attached units: the HOA's policy meets the 80% test, but the unit's share is less than the one-to-four unit rules need | B7-3-06; Freddie 4703.3 | Potential | Borrower's own flood policy for the difference (borrower's agent) |
+| Flood, 2–4 units or detached: one-to-four unit rules apply instead of the 80% test | B7-3-06; Freddie 4703.3 | Potential | Flood policy for the unit (borrower's agent) |
+| Flood deductible over the NFIP maximum for condo buildings ($25,000; confirm in FEMA's current manual) | B7-3-06; Freddie 4703.3 | Red flag | Flood policy declarations (insurance provider) |
 | Community not in NFIP while the building is in an SFHA | B7-3-06 | Red flag | Flood certificate (lender) |
 | General liability of $1M or more per occurrence, with separation of insureds | B7-4-01 | Red flag | GL certificate (insurance provider) |
 | Fidelity/crime, if 21+ units: 3 months of total assessments if financial controls are in place, otherwise the maximum funds held. Must cover the management agent. The state statute is accepted instead | B7-4-02 | Red flag | Fidelity certificate; management company's controls (insurance provider / management company) |
