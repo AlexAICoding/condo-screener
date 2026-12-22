@@ -181,5 +181,6 @@ single-owner limit. Rules use them by name, just like answers.
 - [ ] The guide section and date are filled in
 - [ ] It says "may" or "appears to", and never "eligible", "ineligible", "warrantable" or "approved"
 - [ ] It says what a lender may ask for, and who to ask
-- [ ] A made-up example gives the result you expect
+- [ ] A made-up example in `samples/test-projects.yaml` gives the result you expect
+- [ ] `tests.html` shows that everything passed
 - [ ] It contains no real project, loan or borrower details

@@ -655,6 +655,15 @@ site so documents can be read in the browser. It will be hosted on GitHub Pages.
 | `standard-requests.yaml` | The "Typically requested" list |
 | `samples/test-projects.yaml` | Made-up projects and the results they should give |
 
+| App file | Does |
+|---|---|
+| `index.html`, `styles.css`, `js/app.js` | The screens |
+| `js/engine.js`, `js/expression.js` | Work out the project type and run every rule |
+| `js/yaml.js`, `js/check-files.js` | Read the data files, and point out mistakes in them by name or line |
+| `tests.html` | Runs the made-up projects. Open it after changing a rule |
+
+If a data file has a mistake, the app says so and won't screen a project until it is fixed.
+
 ## Build phases
 
 | Phase | Work | Done when |
@@ -662,7 +671,7 @@ site so documents can be read in the browser. It will be hosted on GitHub Pages.
 | 0. Setup | Plan, rules template, private repo | The owner has reviewed both documents |
 | 1. Rules | Write every rule and question | The owner has checked each rule against the guides |
 | 2. Questions and checks | Questionnaire and rule checking, typed answers only | Made-up test projects give the expected results |
-| 3. Results | Results, editing, Re-evaluate, print | A full screening can be done and printed |
+| 3. Results | Full results page (Phase 2 has a plain first version), editing, Re-evaluate, print | A full screening can be done and printed |
 | 4. Document reading | Uploads and pre-filled answers | Made-up sample PDFs are read correctly, and unclear ones prompt the user |
 | 5. Polish and testing | Plain wording, design, phones | A loan officer or realtor can use it without help |
 | 6. Publish | Check for private data, make the repo public, turn on GitHub Pages | The live link works |

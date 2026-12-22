@@ -4,14 +4,24 @@ A free, rules-based screening tool for condominium projects. It compares project
 Freddie Mac condo project guidelines, points out red flags, and lists what a lender may ask the HOA, its management
 company or its insurance provider for.
 
-**Status: rules drafted.** They still need to be checked against the current guides by the project owner. The app has not
-been built yet.
+**Status: in progress.** The questionnaire and the rule checks work with typed answers. The full results page, printing and
+reading documents come next. The rules still need to be checked against the current guides by the project owner.
 
 - [PLAN.md](PLAN.md): what the tool will do and how it will be built
 - [RULES-TEMPLATE.md](RULES-TEMPLATE.md): how each guideline rule is written
 - [rules.yaml](rules.yaml): the guideline checks, with their guide sections
 - [questions.yaml](questions.yaml): the questions the tool asks
 - [samples/test-projects.yaml](samples/test-projects.yaml): made-up projects used to test the rules
+
+## Opening it on your own computer
+
+In Terminal, from this folder:
+
+```bash
+python3 -m http.server 8123 --bind 127.0.0.1
+```
+
+Then open `http://localhost:8123` in a browser. After changing a rule, open `http://localhost:8123/tests.html` to check it.
 
 ## Disclosure
 
@@ -27,5 +37,5 @@ This is an independent project. It is not affiliated with or endorsed by Fannie 
 
 ## Privacy
 
-This repository contains no real loan, borrower or project data. All examples are made up. The finished app will read
-documents in the user's own browser and will not save or send them.
+This repository contains no real loan, borrower or project data. All examples are made up. Answers stay in
+the user's own browser. They are not saved or sent anywhere, and closing the page erases them.
