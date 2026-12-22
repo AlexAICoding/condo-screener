@@ -439,10 +439,19 @@ Request from: HOA / management company / HOA's attorney.
 Uses the agencies' own calculation (Fannie B4-2.1-03, Freddie 5701.3(d)):
 **total non-residential sq ft ÷ total sq ft of the project or building**, above and below grade. Over 35% is a red flag. The math is shown.
 - Included: retail and restaurants, privately owned space such as membership gyms, and commercial space owned through a separate association.
-- Fannie also counts rental apartments and hotels in the project as commercial. It allows commercial parking to be excluded.
+- Both agencies count rental apartments and hotels in the project as commercial, and both leave out commercial parking.
 - Not included: amenities only for residents.
-- Over 25% in a flood zone: Note about the flood policy type (see the insurance rules).
-- When writing the rules, compare the two guides' include/exclude tables line by line, parking in particular.
+- Over 25% in a flood zone, counting commercial parking: Note about the flood policy type (see the insurance rules).
+
+### Amenities and ownership
+
+From Form 1076 and the guides' lists of project types they don't accept. Each is a red flag unless noted:
+- owners must join or pay for amenities that an outside party owns
+- unit owners aren't the only owners and users of the common areas. If they are only shared with other residential
+  associations under a written agreement, it is a potential red flag
+- continuing care communities
+- one deed covering more than one separate home
+- deed or resale restrictions (potential red flag)
 
 ### New construction
 
@@ -611,6 +620,7 @@ The results page has an **Information used** section, grouped by document: Quest
 | HOA business income | Non-incidental over 10% of budgeted income (15% for certain sources) | Commercial parking income over 10% |
 | Insurance deductibles | No budget rule noted | Budget must fund deductible amounts |
 | Terminating or insolvent projects | Red flag | Red flag |
+| Any condotel red flag for Freddie Mac | Also a red flag. B4-2.1-03 says so | Red flag |
 
 ## Guide versions used
 
@@ -651,5 +661,4 @@ site so documents can be read in the browser. It will be hosted on GitHub Pages.
 
 ## Open items
 
-1. **Commercial parking.** Compare both guides' commercial space tables line by line when writing that rule.
-2. **PERS unit count.** B4-2.2-01 says more than 4 units and B4-2.2-04 says more than 10. The tool uses the stricter one.
+1. **PERS unit count.** B4-2.2-01 says more than 4 units and B4-2.2-04 says more than 10. The tool uses the stricter one.

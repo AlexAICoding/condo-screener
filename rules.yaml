@@ -1427,3 +1427,767 @@
     - "Fidelity certificate that covers the management company"
   request_from: ["Management company", "Insurance provider"]
   owner_checked: "no"
+
+# ---------- Group 5: repairs, litigation, condotel, commercial space and amenities ----------
+# Only the condotel checks marked runs_if_waived run when the project review may be waived.
+
+- id: "both-critical-repairs"
+  agency: "Both"
+  topic: "Critical repairs"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(n)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["repair_critical_element", "repair_leaks_mold", "repair_deterioration", "failed_inspection", "unfunded_repairs", "repairs_isolated"]
+  flag_when: "(repair_critical_element == 'yes' or repair_leaks_mold == 'yes' or repair_deterioration == 'yes' or failed_inspection == 'yes' or unfunded_repairs == 'yes') and repairs_isolated == 'no'"
+  flag_level: "clear"
+  explanation: "The project may be in need of critical repairs. The lender will determine whether it is."
+  lender_may_request:
+    - "Engineer's report"
+    - "Repair contracts and funding plan"
+    - "Last 12 months of board minutes"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-repairs-isolated"
+  agency: "Both"
+  topic: "Critical repairs"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(n)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["repair_critical_element", "repair_leaks_mold", "repair_deterioration", "failed_inspection", "unfunded_repairs", "repairs_isolated"]
+  flag_when: "(repair_critical_element == 'yes' or repair_leaks_mold == 'yes' or repair_deterioration == 'yes' or failed_inspection == 'yes' or unfunded_repairs == 'yes') and repairs_isolated == 'yes'"
+  flag_level: "note"
+  explanation: "The problems appear to be limited to a few units, so the critical repair rule may not apply. The lender will decide."
+  lender_may_request:
+    - "Engineer's report"
+    - "Repair contracts and funding plan"
+    - "Last 12 months of board minutes"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-evacuation-order"
+  agency: "Both"
+  topic: "Critical repairs"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(o)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["evacuation_order"]
+  flag_when: "evacuation_order == 'yes'"
+  flag_level: "clear"
+  explanation: "A building appears to be under an evacuation order. It must be repaired and declared safe first."
+  lender_may_request:
+    - "Proof the order was lifted"
+    - "Engineer's report"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-inspection-findings"
+  agency: "Both"
+  topic: "Critical repairs"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(n)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["recent_inspection", "inspection_critical", "inspection_regulatory"]
+  flag_when: "inspection_critical == 'yes' or inspection_regulatory == 'yes'"
+  flag_level: "clear"
+  explanation: "A recent inspection appears to call for critical repairs or government action. The lender will determine what is needed."
+  lender_may_request:
+    - "The inspection report"
+    - "Engineer's report showing the repairs fixed the problem"
+    - "Repair contracts and funding plan"
+    - "Last 12 months of board minutes"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-inspection-review"
+  agency: "Both"
+  topic: "Critical repairs"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(n)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["recent_inspection"]
+  flag_when: "recent_inspection == 'yes'"
+  flag_level: "note"
+  explanation: "The lender must review any structural or mechanical inspection from the last 3 years."
+  lender_may_request:
+    - "The inspection report"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-structural-documents"
+  agency: "Both"
+  topic: "Critical repairs"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(n)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["structural_documents"]
+  flag_when: "structural_documents == 'yes'"
+  flag_level: "note"
+  explanation: "Give all structural documents to the lender. This tool doesn't assess them."
+  lender_may_request:
+    - "Engineer's reports, inspections and structural reserve studies"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-code-violations"
+  agency: "Both"
+  topic: "Critical repairs"
+  guide_section: "Form 1076, Addendum 4 and 5"
+  effective_date: "2021-12-01"
+  applies_when: {}
+  questions: ["code_violations", "expected_violations"]
+  flag_when: "code_violations == 'yes' or expected_violations == 'yes'"
+  flag_level: "potential"
+  explanation: "The project has, or expects, a building or zoning violation. The lender will want the details."
+  lender_may_request:
+    - "Violation notice"
+    - "Plan to fix the violation"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-maintenance-plan"
+  agency: "Both"
+  topic: "Critical repairs"
+  guide_section: "Form 1076, Addendum 6 and 7"
+  effective_date: "2021-12-01"
+  applies_when: {}
+  questions: ["maintenance_funding_plan", "maintenance_schedule"]
+  flag_when: "maintenance_funding_plan == 'no' or maintenance_schedule == 'no'"
+  flag_level: "potential"
+  explanation: "The HOA doesn't appear to have both a funding plan and a schedule for maintenance it has put off."
+  lender_may_request:
+    - "Funding plan and schedule for the maintenance"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-major-expense"
+  agency: "Both"
+  topic: "Critical repairs"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  check_each: "major expense"
+  questions: ["major_expenses", "total_units", "expense_name", "expense_due", "expense_cost", "expense_funding"]
+  must_answer: "yes"
+  flag_when: "major_expenses == 'yes'"
+  show_math: ["expense_per_unit"]
+  flag_level: "note"
+  explanation: "The HOA has a major expense coming up."
+  lender_may_request:
+    - "Funding plan"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-major-expense-unfunded"
+  agency: "Both"
+  topic: "Critical repairs"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(n)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  check_each: "major expense"
+  questions: ["major_expenses", "total_units", "expense_due", "expense_cost", "expense_funding"]
+  limit: 10000
+  flag_when: "expense_due <= days_from_now(365) and expense_per_unit > limit and (expense_funding == 'partly' or expense_funding == 'not at all')"
+  show_math: ["expense_per_unit"]
+  flag_level: "clear"
+  explanation: "An expense of more than $10,000 per unit appears to be due within 12 months without full funding. The lender will determine whether it is a critical repair."
+  lender_may_request:
+    - "Funding plan"
+    - "Special assessment details"
+    - "Repair contracts"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-special-assessment-critical"
+  agency: "Both"
+  topic: "Critical repairs"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(n)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  check_each: "special assessment"
+  questions: ["special_assessments", "sa_critical_repair", "sa_repair_finished"]
+  flag_when: "sa_critical_repair == 'yes' and sa_repair_finished == 'no'"
+  flag_level: "clear"
+  explanation: "A special assessment appears to pay for a critical repair that isn't finished. The lender will determine whether it is critical."
+  lender_may_request:
+    - "Special assessment details"
+    - "Engineer's report"
+    - "Repair contracts and funding plan"
+    - "Last 12 months of board minutes"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-special-assessment-unsure"
+  agency: "Both"
+  topic: "Critical repairs"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(n)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  check_each: "special assessment"
+  questions: ["special_assessments", "sa_critical_repair"]
+  flag_when: "sa_critical_repair == 'not sure'"
+  flag_level: "potential"
+  explanation: "A special assessment may pay for a critical repair. The lender will decide."
+  lender_may_request:
+    - "Special assessment details"
+    - "Engineer's report"
+    - "Repair contracts and funding plan"
+    - "Last 12 months of board minutes"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-litigation-documents"
+  agency: "Both"
+  topic: "Litigation"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(i)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  check_each: "legal case"
+  questions: ["hoa_litigation"]
+  flag_when: "hoa_litigation == 'yes'"
+  flag_level: "note"
+  explanation: "The HOA is part of a legal case. Lenders ask for these documents even when it is small."
+  lender_may_request:
+    - "Filed court complaint, or the latest amended one"
+    - "Recent attorney opinion letter. It should give the reason for the case, and say whether the insurer is defending it and is likely to cover the cost"
+  request_from: ["HOA", "Management company", "HOA attorney"]
+  owner_checked: "no"
+
+- id: "both-developer-litigation"
+  agency: "Both"
+  topic: "Litigation"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(i)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["developer_litigation"]
+  flag_when: "developer_litigation == 'yes'"
+  flag_level: "clear"
+  explanation: "The developer appears to be in a legal case about the project's safety, structure, habitability or use."
+  lender_may_request:
+    - "Filed court complaint, or the latest amended one"
+    - "Recent attorney opinion letter. It should give the reason for the case, and say whether the insurer is defending it and is likely to cover the cost"
+  request_from: ["HOA", "Management company", "HOA attorney", "Developer"]
+  owner_checked: "no"
+
+- id: "both-litigation-safety"
+  agency: "Both"
+  topic: "Litigation"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(i)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  check_each: "legal case"
+  questions: ["hoa_litigation", "case_affects_safety"]
+  flag_when: "case_affects_safety == 'yes'"
+  flag_level: "clear"
+  explanation: "A legal case appears to be about the project's safety, structure, habitability or use."
+  lender_may_request:
+    - "Filed court complaint, or the latest amended one"
+    - "Recent attorney opinion letter. It should give the reason for the case, and say whether the insurer is defending it and is likely to cover the cost"
+  request_from: ["HOA", "Management company", "HOA attorney"]
+  owner_checked: "no"
+
+- id: "both-litigation-injury"
+  agency: "Both"
+  topic: "Litigation"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(i)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  check_each: "legal case"
+  questions: ["hoa_litigation", "case_injury_death"]
+  flag_when: "case_injury_death == 'yes'"
+  flag_level: "clear"
+  explanation: "A legal case involves an injury or death. Fannie Mae allows a narrow exception if the amount is known and the insurer defends and covers it."
+  lender_may_request:
+    - "Filed court complaint, or the latest amended one"
+    - "Recent attorney opinion letter. It should give the reason for the case, and say whether the insurer is defending it and is likely to cover the cost"
+  request_from: ["HOA", "Management company", "HOA attorney"]
+  owner_checked: "no"
+
+- id: "both-litigation-defects"
+  agency: "Both"
+  topic: "Litigation"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(i)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  check_each: "legal case"
+  questions: ["hoa_litigation", "case_open_defects"]
+  flag_when: "case_open_defects == 'yes'"
+  flag_level: "clear"
+  explanation: "The HOA appears to be suing over construction defects that aren't all repaired."
+  lender_may_request:
+    - "Filed court complaint, or the latest amended one"
+    - "Recent attorney opinion letter. It should give the reason for the case, and say whether the insurer is defending it and is likely to cover the cost"
+  request_from: ["HOA", "Management company", "HOA attorney"]
+  owner_checked: "no"
+
+- id: "both-litigation-may-be-minor"
+  agency: "Both"
+  topic: "Litigation"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(i)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  check_each: "legal case"
+  questions: ["hoa_litigation", "case_affects_safety", "case_injury_death", "case_open_defects", "case_insurer_covers", "case_kind", "case_amount", "reserve_balance"]
+  flag_when: "case_affects_safety == 'no' and case_injury_death == 'no' and case_open_defects == 'no' and (case_insurer_covers == 'yes' or case_kind == 'HOA collecting dues or foreclosing' or case_kind == 'neighbor dispute, not about money' or case_kind == 'money back for finished repairs' or case_amount <= reserve_balance * 0.1)"
+  show_math: ["case_amount / reserve_balance"]
+  flag_level: "potential"
+  explanation: "This legal case may be minor. The lender decides."
+  lender_may_request:
+    - "Filed court complaint, or the latest amended one"
+    - "Recent attorney opinion letter. It should give the reason for the case, and say whether the insurer is defending it and is likely to cover the cost"
+    - "Latest reserve account statement"
+  request_from: ["HOA", "Management company", "HOA attorney"]
+  owner_checked: "no"
+
+- id: "both-litigation-not-minor"
+  agency: "Both"
+  topic: "Litigation"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(i)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  check_each: "legal case"
+  questions: ["hoa_litigation", "case_affects_safety", "case_injury_death", "case_open_defects", "case_insurer_covers", "case_kind", "case_amount", "reserve_balance"]
+  flag_when: "case_affects_safety == 'no' and case_injury_death == 'no' and case_open_defects == 'no' and case_insurer_covers == 'no' and case_kind == 'something else' and case_amount > reserve_balance * 0.1"
+  show_math: ["case_amount / reserve_balance"]
+  flag_level: "clear"
+  explanation: "This legal case doesn't appear to fit the usual exceptions for minor cases. The lender will decide."
+  lender_may_request:
+    - "Filed court complaint, or the latest amended one"
+    - "Recent attorney opinion letter. It should give the reason for the case, and say whether the insurer is defending it and is likely to cover the cost"
+    - "Latest reserve account statement"
+  request_from: ["HOA", "Management company", "HOA attorney"]
+  owner_checked: "no"
+
+- id: "both-condotel-license"
+  agency: "Both"
+  topic: "Condotel"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(b)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["hotel_license"]
+  flag_when: "hotel_license == 'yes'"
+  flag_level: "clear"
+  explanation: "The project appears to be licensed or registered as a hotel or short-term rental. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-condotel-mandatory-pool"
+  agency: "Both"
+  topic: "Condotel"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(b)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["rental_pool"]
+  flag_when: "rental_pool == 'mandatory'"
+  flag_level: "clear"
+  explanation: "The project appears to have a mandatory rental pool. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "fannie-condotel-voluntary-pool"
+  agency: "Fannie"
+  topic: "Condotel"
+  guide_section: "B4-2.1-03"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["rental_pool"]
+  flag_when: "rental_pool == 'voluntary'"
+  flag_level: "clear"
+  explanation: "The project appears to have a voluntary rental pool. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-condotel-voluntary-pool"
+  agency: "Freddie"
+  topic: "Condotel"
+  guide_section: "5701.3(b)"
+  effective_date: "2026-05-06"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["rental_pool"]
+  flag_when: "rental_pool == 'voluntary'"
+  flag_level: "potential"
+  explanation: "The project appears to have a voluntary rental pool. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-condotel-revenue-sharing"
+  agency: "Both"
+  topic: "Condotel"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(b)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["rental_revenue_sharing"]
+  flag_when: "rental_revenue_sharing == 'yes'"
+  flag_level: "clear"
+  explanation: "Owners appear to share rental income with the HOA or its managers. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-condotel-occupancy-limits"
+  agency: "Both"
+  topic: "Condotel"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(b)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["occupancy_limits"]
+  flag_when: "occupancy_limits == 'yes'"
+  flag_level: "clear"
+  explanation: "Owners appear to be limited in when they can live in their own units. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-condotel-hoa-rentals"
+  agency: "Both"
+  topic: "Condotel"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(b)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["hoa_rental_role"]
+  flag_when: "hoa_rental_role == 'yes'"
+  flag_level: "clear"
+  explanation: "The HOA or its management company appears to take part in short-term rentals. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-condotel-decorating"
+  agency: "Both"
+  topic: "Condotel"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(b)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["decorating_limits"]
+  flag_when: "decorating_limits == 'yes'"
+  flag_level: "clear"
+  explanation: "Owners appear to be limited in how they decorate inside their units. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "fannie-condotel-services"
+  agency: "Fannie"
+  topic: "Condotel"
+  guide_section: "B4-2.1-03"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["hotel_services"]
+  flag_when: "hotel_services == 'yes'"
+  flag_level: "clear"
+  explanation: "The project appears to offer hotel-type services. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-condotel-services"
+  agency: "Freddie"
+  topic: "Condotel"
+  guide_section: "5701.3(b)"
+  effective_date: "2026-05-06"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["hotel_services"]
+  flag_when: "hotel_services == 'yes'"
+  flag_level: "potential"
+  explanation: "The project appears to offer hotel-type services. Freddie Mac may accept this after the lender fully reviews the project. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-condotel-short-term"
+  agency: "Both"
+  topic: "Condotel"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(b)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["short_term_rentals"]
+  flag_when: "short_term_rentals == 'yes'"
+  flag_level: "potential"
+  explanation: "Units appear to be rented short term. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "fannie-condotel-marketing"
+  agency: "Fannie"
+  topic: "Condotel"
+  guide_section: "B4-2.1-03"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["hotel_marketing"]
+  flag_when: "hotel_marketing == 'yes'"
+  flag_level: "clear"
+  explanation: "The project appears to be named, advertised or rated as a hotel, resort or investment. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-condotel-marketing"
+  agency: "Freddie"
+  topic: "Condotel"
+  guide_section: "5701.3(b)"
+  effective_date: "2026-05-06"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["hotel_marketing"]
+  flag_when: "hotel_marketing == 'yes'"
+  flag_level: "potential"
+  explanation: "The project appears to be named, advertised or rated as a hotel, resort or investment. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-condotel-conversion"
+  agency: "Both"
+  topic: "Condotel"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(b)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["was_hotel", "hotel_fully_converted"]
+  flag_when: "hotel_fully_converted == 'no'"
+  flag_level: "clear"
+  explanation: "The building appears to be a former hotel that wasn't fully rebuilt, or that still has hotel features. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-condotel-signs"
+  agency: "Both"
+  topic: "Condotel"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(b)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["condotel_signs"]
+  flag_when: "condotel_signs == 'yes'"
+  flag_level: "potential"
+  explanation: "The project has other features that are common in hotels. The lender must confirm it is not a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "fannie-condotel-investor-share"
+  agency: "Fannie"
+  topic: "Condotel"
+  guide_section: "B4-2.1-03"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["total_units", "units_investor", "units_second_home"]
+  limit: 75
+  flag_when: "investor_second_home_percent >= limit"
+  show_math: ["investor_second_home_percent"]
+  flag_level: "potential"
+  explanation: "At least 75% of the units appear to be owned by investors and second-home owners. This is a common sign of a condotel."
+  lender_may_request:
+    - "Rules and regulations"
+    - "Filed condominium declaration"
+    - "Bylaws"
+    - "Agreements between the HOA and third parties"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-commercial-space"
+  agency: "Both"
+  topic: "Commercial space"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(d)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["commercial_space", "commercial_sqft", "total_sqft"]
+  limit: 35
+  flag_when: "commercial_space == 'yes' and commercial_sqft / total_sqft * 100 > limit"
+  show_math: ["commercial_sqft / total_sqft"]
+  flag_level: "clear"
+  explanation: "More than 35% of the project or building appears to be commercial space."
+  lender_may_request:
+    - "Square footage of the commercial and residential space"
+    - "Filed condominium declaration"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-commercial-flood"
+  agency: "Both"
+  topic: "Commercial space"
+  guide_section: "Fannie B7-3-06; Freddie 4703.3(c)"
+  effective_date: "2024-02-07"
+  applies_when: {}
+  questions: ["commercial_space", "flood_zone", "commercial_sqft", "commercial_parking_sqft", "total_sqft"]
+  limit: 25
+  flag_when: "commercial_space == 'yes' and flood_zone == 'yes' and (commercial_sqft + commercial_parking_sqft) / total_sqft * 100 > limit"
+  show_math: ["(commercial_sqft + commercial_parking_sqft) / total_sqft"]
+  flag_level: "note"
+  explanation: "More than 25% of the building appears to be commercial, so a standard RCBAP may not be available. The HOA may need private flood insurance."
+  lender_may_request:
+    - "Flood policy declarations page"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-mandatory-membership"
+  agency: "Both"
+  topic: "Amenities and ownership"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(m)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["mandatory_membership"]
+  flag_when: "mandatory_membership == 'yes'"
+  flag_level: "clear"
+  explanation: "Owners appear to be required to join or pay for amenities that someone else owns."
+  lender_may_request:
+    - "Membership agreement and fees"
+    - "Filed condominium declaration"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-amenities-not-owned"
+  agency: "Both"
+  topic: "Amenities and ownership"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.3(h)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["owners_own_amenities", "amenities_shared_agreement"]
+  flag_when: "amenities_shared_agreement == 'no'"
+  flag_level: "clear"
+  explanation: "The unit owners don't appear to be the only owners and users of the common areas and amenities."
+  lender_may_request:
+    - "Shared amenities agreement, or the lease"
+    - "Filed condominium declaration"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-amenities-shared"
+  agency: "Both"
+  topic: "Amenities and ownership"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.3(h)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["owners_own_amenities", "amenities_shared_agreement"]
+  flag_when: "amenities_shared_agreement == 'yes'"
+  flag_level: "potential"
+  explanation: "Amenities are shared with other associations. The lender must review the agreement."
+  lender_may_request:
+    - "Shared amenities agreement, or the lease"
+    - "Filed condominium declaration"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-continuing-care"
+  agency: "Both"
+  topic: "Amenities and ownership"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(k)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["continuing_care"]
+  flag_when: "continuing_care == 'yes'"
+  flag_level: "clear"
+  explanation: "The project appears to be a continuing care community, or to require owners to buy care services."
+  lender_may_request:
+    - "Filed condominium declaration"
+    - "Care agreements"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-multi-unit-deed"
+  agency: "Both"
+  topic: "Amenities and ownership"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(c)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["multi_unit_deed"]
+  flag_when: "multi_unit_deed == 'yes'"
+  flag_level: "clear"
+  explanation: "The project appears to allow one deed to cover more than one separate home."
+  lender_may_request:
+    - "Filed condominium declaration"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-resale-restrictions"
+  agency: "Both"
+  topic: "Amenities and ownership"
+  guide_section: "Form 1076, I.8b"
+  effective_date: "2021-12-01"
+  applies_when: {}
+  questions: ["resale_restrictions"]
+  flag_when: "resale_restrictions == 'yes'"
+  flag_level: "potential"
+  explanation: "The project has deed or resale restrictions. The lender must review them."
+  lender_may_request:
+    - "Documents that describe the restrictions"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"

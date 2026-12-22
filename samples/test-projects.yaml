@@ -70,6 +70,38 @@ usual_answers:
   management_company: "yes"
   manager_on_hoa_policy: "yes"
   manager_own_policy: "no"
+  repair_critical_element: "no"
+  repair_leaks_mold: "no"
+  repair_deterioration: "no"
+  failed_inspection: "no"
+  unfunded_repairs: "no"
+  evacuation_order: "no"
+  recent_inspection: "no"
+  structural_documents: "no"
+  code_violations: "no"
+  expected_violations: "no"
+  major_expenses: "no"
+  hoa_litigation: "no"
+  developer_litigation: "no"
+  hotel_license: "no"
+  rental_revenue_sharing: "no"
+  occupancy_limits: "no"
+  hoa_rental_role: "no"
+  decorating_limits: "no"
+  hotel_services: "no"
+  short_term_rentals: "no"
+  hotel_marketing: "no"
+  was_hotel: "no"
+  condotel_signs: "no"
+  commercial_space: "no"
+  mandatory_membership: "no"
+  continuing_care: "no"
+  multi_unit_deed: "no"
+  resale_restrictions: "no"
+  maintenance_funding_plan: "yes"
+  maintenance_schedule: "yes"
+  rental_pool: "none"
+  owners_own_amenities: "yes"
 
 # One made-up special assessment with every detail filled in.
 usual_special_assessment:
@@ -84,6 +116,22 @@ usual_special_assessment:
   sa_payment_amount: 83
   sa_units_late_60: 0
   sa_balance_at_closing: "no"
+  sa_critical_repair: "no"
+
+usual_major_expense:
+  expense_name: "Roof"
+  expense_due: "2027-06-01"
+  expense_cost: 500000
+  expense_funding: "fully"
+
+usual_legal_case:
+  case_about: "Unpaid dues"
+  case_affects_safety: "no"
+  case_injury_death: "no"
+  case_open_defects: "no"
+  case_insurer_covers: "no"
+  case_kind: "something else"
+  case_amount: 5000
 
 # "expect" is the project type and the most serious result. "triggers" is the exact list of rules that should show.
 projects:
@@ -109,19 +157,19 @@ projects:
     answers: {units_sold: null}
     expect: {Fannie: ["unknown", "needs info"], Freddie: ["unknown", "needs info"]}
   - name: "4 units"
-    answers: {total_units: 4, units_sold: 4}
+    answers: {total_units: 4, units_sold: 4, units_owner_occupied: 4, units_second_home: 0, units_investor: 0}
     expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
   - name: "8 units, no larger development"
-    answers: {total_units: 8, units_sold: 8, larger_development: "neither"}
+    answers: {total_units: 8, units_sold: 8, units_owner_occupied: 8, units_second_home: 0, units_investor: 0, larger_development: "neither"}
     expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
   - name: "8 units in a master association"
-    answers: {total_units: 8, units_sold: 8, larger_development: "master association"}
+    answers: {total_units: 8, units_sold: 8, units_owner_occupied: 8, units_second_home: 0, units_investor: 0, larger_development: "master association"}
     expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
   - name: "8 units in a larger development with no master association"
-    answers: {total_units: 8, units_sold: 8, larger_development: "larger development only"}
+    answers: {total_units: 8, units_sold: 8, units_owner_occupied: 8, units_second_home: 0, units_investor: 0, larger_development: "larger development only"}
     expect: {Fannie: ["established", "no flags"], Freddie: ["waived", "no flags"]}
   - name: "8 units, master association not known"
-    answers: {total_units: 8, units_sold: 8, larger_development: null}
+    answers: {total_units: 8, units_sold: 8, units_owner_occupied: 8, units_second_home: 0, units_investor: 0, larger_development: null}
     expect: {Fannie: ["unknown", "needs info"], Freddie: ["unknown", "needs info"]}
   - name: "Mixed project, detached unit"
     answers: {unit_styles: "mix", subject_unit_detached: "yes"}
@@ -130,10 +178,10 @@ projects:
     answers: {unit_styles: "mix", subject_unit_detached: "no"}
     expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
   - name: "4 units with manufactured homes"
-    answers: {total_units: 4, units_sold: 4, manufactured_homes: "yes"}
+    answers: {total_units: 4, units_sold: 4, units_owner_occupied: 4, units_second_home: 0, units_investor: 0, manufactured_homes: "yes"}
     expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
   - name: "Waived 4 units, but the owners are voting to end the condo"
-    answers: {total_units: 4, units_sold: 4, terminating_or_insolvent: "yes"}
+    answers: {total_units: 4, units_sold: 4, units_owner_occupied: 4, units_second_home: 0, units_investor: 0, terminating_or_insolvent: "yes"}
     expect: {Fannie: ["waived", "clear"], Freddie: ["waived", "clear"]}
   - name: "Known Fannie Mae problem only"
     answers: {fannie_known_status: "yes"}
@@ -171,7 +219,7 @@ projects:
     expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
     triggers: {Fannie: ["both-single-entity-small"], Freddie: ["both-single-entity-small"]}
   - name: "4 waived units, one investor owns 3"
-    answers: {total_units: 4, units_sold: 4, largest_other_owner: 3}
+    answers: {total_units: 4, units_sold: 4, units_owner_occupied: 4, units_second_home: 0, units_investor: 0, largest_other_owner: 3}
     expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
     triggers: {Fannie: [], Freddie: []}
   - name: "Developer has 30: 10 for sale, 10 market, 10 rent-stabilized without non-evict"
@@ -227,7 +275,7 @@ projects:
     expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
     triggers: {Fannie: [], Freddie: []}
   - name: "4 units, attached or detached not known"
-    answers: {total_units: 4, units_sold: 4, unit_styles: null, subject_unit_detached: null}
+    answers: {total_units: 4, units_sold: 4, units_owner_occupied: 4, units_second_home: 0, units_investor: 0, unit_styles: null, subject_unit_detached: null}
     expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
   - name: "HOA owns 22 units"
     answers: {units_hoa_owned: 22, units_owner_occupied: 48}
@@ -482,7 +530,7 @@ projects:
     expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
     triggers: {Fannie: ["both-flood-no-policy"], Freddie: ["both-flood-no-policy"]}
   - name: "4 units in a flood zone, no HOA policy"
-    answers: {total_units: 4, units_sold: 4, flood_zone: "yes", nfip_community: "yes", flood_policy: "no"}
+    answers: {total_units: 4, units_sold: 4, units_owner_occupied: 4, units_second_home: 0, units_investor: 0, flood_zone: "yes", nfip_community: "yes", flood_policy: "no"}
     expect: {Fannie: ["waived", "potential"], Freddie: ["waived", "potential"]}
     triggers: {Fannie: ["both-flood-no-policy-small"], Freddie: ["both-flood-no-policy-small"]}
   - name: "Community outside the NFIP"
@@ -502,7 +550,7 @@ projects:
     expect: {Fannie: ["established", "no flags"], Freddie: ["established", "clear"]}
     triggers: {Fannie: [], Freddie: ["freddie-liability-occurrence"]}
   - name: "4 units, no liability or fidelity"
-    answers: {total_units: 4, units_sold: 4, liability_limit: 0}
+    answers: {total_units: 4, units_sold: 4, units_owner_occupied: 4, units_second_home: 0, units_investor: 0, liability_limit: 0}
     expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
     triggers: {Fannie: [], Freddie: []}
   - name: "$50,000 fidelity, $60,000 needed"
@@ -527,5 +575,155 @@ projects:
     triggers: {Fannie: ["fannie-fidelity-manager"], Freddie: []}
   - name: "Fidelity amount not known"
     answers: {fidelity_amount: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+
+  # Group 5
+  - name: "Unrepaired leaks across the project"
+    answers: {repair_leaks_mold: "yes", repairs_isolated: "no"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-critical-repairs"], Freddie: ["both-critical-repairs"]}
+  - name: "Leak in one unit only"
+    answers: {repair_leaks_mold: "yes", repairs_isolated: "yes"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-repairs-isolated"], Freddie: ["both-repairs-isolated"]}
+  - name: "Leaks, not known whether isolated"
+    answers: {repair_leaks_mold: "yes", repairs_isolated: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Evacuation order"
+    answers: {evacuation_order: "yes"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-evacuation-order"], Freddie: ["both-evacuation-order"]}
+  - name: "Clean inspection"
+    answers: {recent_inspection: "yes", inspection_critical: "no", inspection_regulatory: "no", structural_documents: "yes"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-inspection-review", "both-structural-documents"], Freddie: ["both-inspection-review", "both-structural-documents"]}
+  - name: "Inspection result not known"
+    answers: {recent_inspection: "yes", inspection_critical: null, inspection_regulatory: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: ["both-inspection-review"], Freddie: ["both-inspection-review"]}
+  - name: "Open code violation"
+    answers: {code_violations: "yes"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-code-violations"], Freddie: ["both-code-violations"]}
+  - name: "No maintenance schedule"
+    answers: {maintenance_schedule: "no"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-maintenance-plan"], Freddie: ["both-maintenance-plan"]}
+  - name: "Funded roof"
+    answers: {major_expenses: "yes", major_expense_list: [{}]}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-major-expense"], Freddie: ["both-major-expense"]}
+  - name: "$10,001 per unit, due within a year, partly funded"
+    answers: {major_expenses: "yes", major_expense_list: [{expense_cost: 1000100, expense_funding: "partly"}]}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-major-expense", "both-major-expense-unfunded"], Freddie: ["both-major-expense", "both-major-expense-unfunded"]}
+  - name: "Exactly $10,000 per unit, unfunded"
+    answers: {major_expenses: "yes", major_expense_list: [{expense_cost: 1000000, expense_funding: "not at all"}]}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-major-expense"], Freddie: ["both-major-expense"]}
+  - name: "Large unfunded expense due in two years"
+    answers: {major_expenses: "yes", major_expense_list: [{expense_cost: 3000000, expense_funding: "not at all", expense_due: "2028-12-01"}]}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-major-expense"], Freddie: ["both-major-expense"]}
+  - name: "Special assessment for an unfinished critical repair"
+    answers: {special_assessments: "yes", budget_special_assessment: "yes", special_assessment_list: [{sa_critical_repair: "yes", sa_repair_finished: "no"}]}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-special-assessment-details", "both-special-assessment-critical"], Freddie: ["both-special-assessment-details", "both-special-assessment-critical"]}
+  - name: "Special assessment that may be critical"
+    answers: {special_assessments: "yes", budget_special_assessment: "yes", special_assessment_list: [{sa_critical_repair: "not sure"}]}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-special-assessment-details", "both-special-assessment-unsure"], Freddie: ["both-special-assessment-details", "both-special-assessment-unsure"]}
+  - name: "Legal case at exactly 10% of reserves"
+    answers: {hoa_litigation: "yes", reserve_balance: 100000, legal_case_list: [{case_amount: 10000}]}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-litigation-documents", "both-litigation-may-be-minor"], Freddie: ["both-litigation-documents", "both-litigation-may-be-minor"]}
+  - name: "Legal case over 10% of reserves, not insured"
+    answers: {hoa_litigation: "yes", reserve_balance: 100000, legal_case_list: [{case_amount: 10001}]}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-litigation-documents", "both-litigation-not-minor"], Freddie: ["both-litigation-documents", "both-litigation-not-minor"]}
+  - name: "Large case the insurer covers"
+    answers: {hoa_litigation: "yes", reserve_balance: 100000, legal_case_list: [{case_amount: 900000, case_insurer_covers: "yes"}]}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-litigation-documents", "both-litigation-may-be-minor"], Freddie: ["both-litigation-documents", "both-litigation-may-be-minor"]}
+  - name: "HOA collecting dues"
+    answers: {hoa_litigation: "yes", reserve_balance: 100000, legal_case_list: [{case_amount: 20000, case_kind: "HOA collecting dues or foreclosing"}]}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-litigation-documents", "both-litigation-may-be-minor"], Freddie: ["both-litigation-documents", "both-litigation-may-be-minor"]}
+  - name: "Injury case"
+    answers: {hoa_litigation: "yes", reserve_balance: 100000, legal_case_list: [{case_injury_death: "yes", case_insurer_covers: "yes"}]}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-litigation-documents", "both-litigation-injury"], Freddie: ["both-litigation-documents", "both-litigation-injury"]}
+  - name: "Safety case"
+    answers: {hoa_litigation: "yes", reserve_balance: 100000, legal_case_list: [{case_affects_safety: "yes"}]}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-litigation-documents", "both-litigation-safety"], Freddie: ["both-litigation-documents", "both-litigation-safety"]}
+  - name: "Litigation not known"
+    answers: {hoa_litigation: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Developer sued over structure"
+    answers: {developer_litigation: "yes"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-developer-litigation"], Freddie: ["both-developer-litigation"]}
+  - name: "Voluntary rental pool"
+    answers: {rental_pool: "voluntary"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["fannie-condotel-voluntary-pool"], Freddie: ["freddie-condotel-voluntary-pool"]}
+  - name: "Front desk and daily cleaning"
+    answers: {hotel_services: "yes"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["fannie-condotel-services"], Freddie: ["freddie-condotel-services"]}
+  - name: "4 units rented short term"
+    answers: {total_units: 4, units_sold: 4, short_term_rentals: "yes"}
+    expect: {Fannie: ["waived", "potential"], Freddie: ["waived", "potential"]}
+    triggers: {Fannie: ["both-condotel-short-term"], Freddie: ["both-condotel-short-term"]}
+  - name: "Former hotel, fully rebuilt"
+    answers: {was_hotel: "yes", hotel_fully_converted: "yes"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Former hotel, still has hotel features"
+    answers: {was_hotel: "yes", hotel_fully_converted: "no"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-condotel-conversion"], Freddie: ["both-condotel-conversion"]}
+  - name: "75% investors and second homes"
+    answers: {units_owner_occupied: 25, units_second_home: 35, units_investor: 40}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["fannie-condotel-investor-share"], Freddie: []}
+  - name: "74% investors and second homes"
+    answers: {units_owner_occupied: 26, units_second_home: 34, units_investor: 40}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Exactly 35% commercial"
+    answers: {commercial_space: "yes", commercial_sqft: 35000, total_sqft: 100000}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "36% commercial"
+    answers: {commercial_space: "yes", commercial_sqft: 36000, total_sqft: 100000}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-commercial-space"], Freddie: ["both-commercial-space"]}
+  - name: "Flood zone, 20% commercial plus 10% commercial parking"
+    answers: {commercial_space: "yes", commercial_sqft: 20000, commercial_parking_sqft: 10000, total_sqft: 100000, flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 8000000, flood_building_cost: 10000000, flood_building_units: 50, flood_contents: "yes", flood_deductible: 10000}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-commercial-flood"], Freddie: ["both-commercial-flood"]}
+  - name: "Required golf club membership"
+    answers: {mandatory_membership: "yes"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-mandatory-membership"], Freddie: ["both-mandatory-membership"]}
+  - name: "Pool shared with another association under an agreement"
+    answers: {owners_own_amenities: "no", amenities_shared_agreement: "yes"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-amenities-shared"], Freddie: ["both-amenities-shared"]}
+  - name: "Resale price limit"
+    answers: {resale_restrictions: "yes"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-resale-restrictions"], Freddie: ["both-resale-restrictions"]}
+  - name: "Special assessments not known"
+    answers: {special_assessments: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Major expenses not known"
+    answers: {major_expenses: null}
     expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
     triggers: {Fannie: [], Freddie: []}

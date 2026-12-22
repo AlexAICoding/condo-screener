@@ -41,3 +41,11 @@
 - id: "three_months_dues"
   label: "Three months of HOA dues"
   formula: "budget_dues_income / 12 * 3"
+
+- id: "expense_per_unit"
+  label: "Cost per unit"
+  formula: "expense_cost / total_units"
+
+- id: "investor_second_home_percent"
+  label: "Share of units owned by investors and second-home owners"
+  formula: "(units_investor + units_second_home) / total_units * 100"
