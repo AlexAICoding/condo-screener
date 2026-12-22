@@ -1193,7 +1193,7 @@
   lender_may_request:
     - "Flood certificate"
   request_from: ["Lender"]
-  owner_checked: "no"
+  owner_checked: "yes"
 
 - id: "both-flood-no-policy"
   agency: "Both"
@@ -1210,7 +1210,7 @@
   lender_may_request:
     - "Flood policy declarations page"
   request_from: ["Insurance provider"]
-  owner_checked: "no"
+  owner_checked: "yes"
 
 - id: "both-flood-no-policy-small"
   agency: "Both"
@@ -1227,7 +1227,7 @@
   lender_may_request:
     - "Flood policy for the unit"
   request_from: ["Borrower's insurance agent"]
-  owner_checked: "no"
+  owner_checked: "yes"
 
 - id: "both-flood-too-low"
   agency: "Both"
@@ -1245,7 +1245,7 @@
   lender_may_request:
     - "Flood policy declarations page"
   request_from: ["Insurance provider"]
-  owner_checked: "no"
+  owner_checked: "yes"
 
 - id: "both-flood-unit-short"
   agency: "Both"
@@ -1263,7 +1263,7 @@
   lender_may_request:
     - "Flood policy for the unit"
   request_from: ["Borrower's insurance agent"]
-  owner_checked: "no"
+  owner_checked: "yes"
 
 - id: "both-flood-small-short"
   agency: "Both"
@@ -1281,7 +1281,7 @@
   lender_may_request:
     - "Flood policy for the unit"
   request_from: ["Borrower's insurance agent"]
-  owner_checked: "no"
+  owner_checked: "yes"
 
 - id: "both-flood-contents"
   agency: "Both"
@@ -1297,7 +1297,7 @@
   lender_may_request:
     - "Flood policy declarations page"
   request_from: ["Insurance provider"]
-  owner_checked: "no"
+  owner_checked: "yes"
 
 - id: "both-flood-deductible"
   agency: "Both"
@@ -1315,7 +1315,7 @@
   lender_may_request:
     - "Flood policy declarations page"
   request_from: ["Insurance provider"]
-  owner_checked: "no"
+  owner_checked: "yes"
 
 - id: "freddie-flood-unmapped"
   agency: "Freddie"
@@ -1331,7 +1331,7 @@
   lender_may_request:
     - "Flood certificate"
   request_from: ["Lender"]
-  owner_checked: "no"
+  owner_checked: "yes"
 
 - id: "both-liability-low"
   agency: "Both"
@@ -2133,7 +2133,7 @@
   lender_may_request:
     - "Flood policy declarations page"
   request_from: ["Insurance provider"]
-  owner_checked: "no"
+  owner_checked: "yes"
 
 - id: "both-mandatory-membership"
   agency: "Both"
