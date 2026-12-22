@@ -1,0 +1,21 @@
+# Guide versions, and the wording shown on every result.
+# Update the dates here when the rules have been checked against a newer guide.
+
+versions:
+  fannie_date: "November 4, 2026"
+  freddie_date: "November 2, 2026"
+  freddie_insurance_read_online: "December 22, 2026"
+  form_1076: "March 2016, with the December 2021 addendum"
+
+# Shown on the Home screen, and at the top and bottom of every result.
+# The tool fills in the dates in {curly brackets} from the versions above.
+disclosure: "Screening feedback only. This tool does not provide any eligibility decisions. It does not determine whether a condominium project is warrantable or non-warrantable, and its results are not a decision by Fannie Mae, Freddie Mac or any lender. It points out red flags, potential red flags, and items a lender may ask the HOA, management company or insurance provider about. Lenders often have their own guidelines (overlays) that are stricter than the agencies' — an item shown here with no red flag may still be a concern for a particular lender. Always confirm with your lender. Results are based on your answers and on the guide versions listed: Fannie Mae Selling Guide {fannie_date}, Freddie Mac Guide {freddie_date}. This tool does not provide a structural assessment or decide whether a repair is critical. Any engineer's reports, inspections or structural reserve studies should be provided to the lender for evaluation."
+
+# Shown in the matching section of every result, whatever the answers are.
+notices:
+  - topic: "Critical repairs"
+    text: "Structural documents should go to the lender. If any engineer's reports, structural or mechanical inspections, structural integrity reserve studies (SIRS), milestone inspections, or other documents that provide a structural assessment are available, provide them to the lender for evaluation. This tool does not provide a structural assessment and does not determine whether a needed repair is a critical repair, routine maintenance, or a capital improvement. It only points out items a lender is likely to review or ask about."
+  - topic: "Condotel"
+    text: "The lender must confirm that the project is not a condotel."
+  - topic: "Fidelity"
+    text: "States with their own fidelity insurance laws may set a different requirement. Both agencies accept the state's rule. Check with your lender."

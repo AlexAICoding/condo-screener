@@ -49,3 +49,11 @@
 - id: "investor_second_home_percent"
   label: "Share of units owned by investors and second-home owners"
   formula: "(units_investor + units_second_home) / total_units * 100"
+
+- id: "home_buyer_percent"
+  label: "Share of all units sold or under contract as main or second homes"
+  formula: "(units_owner_occupied + units_second_home) / total_units * 100"
+
+- id: "phase_home_buyer_percent"
+  label: "Same share, for the unit's phase and all earlier phases"
+  formula: "phase_home_buyers / phase_units * 100"

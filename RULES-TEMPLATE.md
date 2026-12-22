@@ -43,7 +43,7 @@ Lines that start with `#` are notes to yourself. The tool ignores them.
 | `guide_section` | Where the rule comes from, such as `B4-2.1-03` |
 | `effective_date` | The date of that guide section, as `YYYY-MM-DD`. A future date puts the rule on the Watch list. Leave it blank for common lender practice |
 | `goes_by_application_date` | `yes` if the rule depends on the loan application date. A future `effective_date` then doesn't put it on the Watch list |
-| `applies_when` | Which projects it covers. `{}` means every project. Otherwise use `min_units`, `max_units` or `condition` |
+| `applies_when` | Which projects it covers. `{}` means every project. Otherwise use `project_type` (`new` or `established`), `min_units`, `max_units` or `condition` |
 | `runs_if_waived` | `yes` if the check still runs when the project review may be waived. Leave the line out for `no` |
 | `check_each` | Runs the rule once for each `special assessment`, `major expense` or `legal case`. If it isn't known whether there are any, the result is "Needs more information" |
 | `questions` | The questions it needs. If the answers given already trigger the flag, it shows. If an unanswered one could still trigger it, the result is "Needs more information". Notes and the Watch list never change the result, so an unanswered question there doesn't either |

@@ -102,6 +102,16 @@ usual_answers:
   maintenance_schedule: "yes"
   rental_pool: "none"
   owners_own_amenities: "yes"
+  legal_phases: "no"
+  developer_pays_dues: "yes"
+  seller_incentives: "no"
+  converted_building: "no"
+  form_type: "Form 1076"
+  form_dated: "yes"
+  form_date: "2026-11-01"
+  form_handwriting: "no"
+  form_blanks: "no"
+  form_addendum: "yes"
 
 # One made-up special assessment with every detail filled in.
 usual_special_assessment:
@@ -225,23 +235,23 @@ projects:
   - name: "Developer has 30: 10 for sale, 10 market, 10 rent-stabilized without non-evict"
     answers: {units_sold: 70, units_developer_owned: 30, units_owner_occupied: 50, units_second_home: 5, units_investor: 15, developer_for_sale_vacant: 10, developer_market_rentals: 10, developer_rent_regulated: 10, developer_non_evict: 0}
     expect: {Fannie: ["new", "no flags"], Freddie: ["new", "no flags"]}
-    triggers: {Fannie: [], Freddie: []}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents"], Freddie: ["both-new-overlays", "both-new-legal-documents"]}
   - name: "Developer has 30: 22 rented, 8 for sale"
     answers: {units_sold: 70, units_developer_owned: 30, units_owner_occupied: 50, units_second_home: 5, units_investor: 15, developer_for_sale_vacant: 8, developer_market_rentals: 12, developer_rent_regulated: 10, developer_non_evict: 0}
     expect: {Fannie: ["new", "clear"], Freddie: ["new", "no flags"]}
-    triggers: {Fannie: ["fannie-single-entity-21-plus"], Freddie: []}
+    triggers: {Fannie: ["fannie-single-entity-21-plus", "both-new-overlays", "both-new-legal-documents"], Freddie: ["both-new-overlays", "both-new-legal-documents"]}
   - name: "Developer has 30, all rent-stabilized, 12 non-evict"
     answers: {units_sold: 70, units_developer_owned: 30, units_owner_occupied: 50, units_second_home: 5, units_investor: 15, developer_for_sale_vacant: 0, developer_market_rentals: 0, developer_rent_regulated: 30, developer_non_evict: 12}
     expect: {Fannie: ["new", "no flags"], Freddie: ["new", "no flags"]}
-    triggers: {Fannie: ["both-non-evict-units"], Freddie: ["both-non-evict-units"]}
+    triggers: {Fannie: ["both-non-evict-units", "both-new-overlays", "both-new-legal-documents"], Freddie: ["both-non-evict-units", "both-new-overlays", "both-new-legal-documents"]}
   - name: "Developer has 30 rent-stabilized, non-evict not known"
     answers: {units_sold: 70, units_developer_owned: 30, units_owner_occupied: 50, units_second_home: 5, units_investor: 15, developer_for_sale_vacant: 0, developer_market_rentals: 0, developer_rent_regulated: 30, developer_non_evict: null}
     expect: {Fannie: ["new", "needs info"], Freddie: ["new", "needs info"]}
-    triggers: {Fannie: [], Freddie: []}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents"], Freddie: ["both-new-overlays", "both-new-legal-documents"]}
   - name: "Developer has 30, only 5 accounted for"
     answers: {units_sold: 70, units_developer_owned: 30, units_owner_occupied: 50, units_second_home: 5, units_investor: 15, developer_for_sale_vacant: 5, developer_market_rentals: 0, developer_rent_regulated: 0}
     expect: {Fannie: ["new", "clear"], Freddie: ["new", "no flags"]}
-    triggers: {Fannie: ["fannie-single-entity-21-plus", "both-developer-split-mismatch"], Freddie: ["both-developer-split-mismatch"]}
+    triggers: {Fannie: ["fannie-single-entity-21-plus", "both-developer-split-mismatch", "both-new-overlays", "both-new-legal-documents"], Freddie: ["both-developer-split-mismatch", "both-new-overlays", "both-new-legal-documents"]}
   - name: "Developer units not known, but another owner is over both limits"
     answers: {units_developer_owned: null, largest_other_owner: 30}
     expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
@@ -418,7 +428,7 @@ projects:
   - name: "New project, 8% reserves, buyers pay into a working capital fund"
     answers: {owners_control_hoa: "no", budget_reserves: 19200, reserve_study: "no", application_date: "2026-12-20", working_capital_fund: "yes"}
     expect: {Fannie: ["new", "clear"], Freddie: ["new", "potential"]}
-    triggers: {Fannie: ["fannie-reserves-10-low"], Freddie: ["freddie-reserves-10-alternative"]}
+    triggers: {Fannie: ["fannie-reserves-10-low", "both-new-overlays", "both-new-legal-documents"], Freddie: ["freddie-reserves-10-alternative", "both-new-overlays", "both-new-legal-documents"]}
 
   # Group 4
   - name: "Master policy ended yesterday"
@@ -725,5 +735,93 @@ projects:
     triggers: {Fannie: [], Freddie: []}
   - name: "Major expenses not known"
     answers: {major_expenses: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+
+  # Group 6
+  - name: "New, exactly 50% home buyers"
+    answers: {units_sold: 60, owners_control_hoa: "no", units_developer_owned: 40, developer_for_sale_vacant: 40, developer_market_rentals: 0, developer_rent_regulated: 0, units_owner_occupied: 45, units_second_home: 5, units_investor: 10}
+    expect: {Fannie: ["new", "no flags"], Freddie: ["new", "no flags"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents"], Freddie: ["both-new-overlays", "both-new-legal-documents"]}
+  - name: "New, 49% home buyers"
+    answers: {units_sold: 60, owners_control_hoa: "no", units_developer_owned: 40, developer_for_sale_vacant: 40, developer_market_rentals: 0, developer_rent_regulated: 0, units_owner_occupied: 44, units_second_home: 5, units_investor: 11}
+    expect: {Fannie: ["new", "clear"], Freddie: ["new", "clear"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents", "both-new-presales"], Freddie: ["both-new-overlays", "both-new-legal-documents", "both-new-presales"]}
+  - name: "New, 40% overall but 60% in its phases"
+    answers: {units_sold: 60, owners_control_hoa: "no", units_developer_owned: 40, developer_for_sale_vacant: 40, developer_market_rentals: 0, developer_rent_regulated: 0, units_owner_occupied: 35, units_second_home: 5, units_investor: 20, legal_phases: "yes", phase_units: 50, phase_home_buyers: 30, building_many_phases: "no"}
+    expect: {Fannie: ["new", "no flags"], Freddie: ["new", "no flags"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents"], Freddie: ["both-new-overlays", "both-new-legal-documents"]}
+  - name: "New, buyers not known"
+    answers: {units_sold: 60, owners_control_hoa: "no", units_developer_owned: 40, developer_for_sale_vacant: 40, developer_market_rentals: 0, developer_rent_regulated: 0, units_owner_occupied: null, units_second_home: 5, units_investor: 5}
+    expect: {Fannie: ["new", "needs info"], Freddie: ["new", "needs info"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents"], Freddie: ["both-new-overlays", "both-new-legal-documents"]}
+  - name: "Phase finished, rest guaranteed"
+    answers: {units_sold: 60, owners_control_hoa: "no", units_developer_owned: 40, developer_for_sale_vacant: 40, developer_market_rentals: 0, developer_rent_regulated: 0, units_owner_occupied: 45, units_second_home: 5, units_investor: 10, project_complete: "no", phase_finished: "yes", certificate_of_occupancy: "yes", completion_guarantee: "yes"}
+    expect: {Fannie: ["new", "no flags"], Freddie: ["new", "no flags"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents"], Freddie: ["both-new-overlays", "both-new-legal-documents"]}
+  - name: "Phase not finished"
+    answers: {units_sold: 60, owners_control_hoa: "no", units_developer_owned: 40, developer_for_sale_vacant: 40, developer_market_rentals: 0, developer_rent_regulated: 0, units_owner_occupied: 45, units_second_home: 5, units_investor: 10, project_complete: "no", phase_finished: "no", certificate_of_occupancy: "no", completion_guarantee: "no"}
+    expect: {Fannie: ["new", "clear"], Freddie: ["new", "clear"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents", "both-new-not-finished", "fannie-new-occupancy-certificate", "fannie-new-completion-guarantee"], Freddie: ["both-new-overlays", "both-new-legal-documents", "both-new-not-finished"]}
+  - name: "Developer not paying dues"
+    answers: {units_sold: 60, owners_control_hoa: "no", units_developer_owned: 40, developer_for_sale_vacant: 40, developer_market_rentals: 0, developer_rent_regulated: 0, units_owner_occupied: 45, units_second_home: 5, units_investor: 10, developer_pays_dues: "no"}
+    expect: {Fannie: ["new", "no flags"], Freddie: ["new", "clear"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents"], Freddie: ["both-new-overlays", "both-new-legal-documents", "freddie-new-developer-dues"]}
+  - name: "Developer paying buyers' dues"
+    answers: {units_sold: 60, owners_control_hoa: "no", units_developer_owned: 40, developer_for_sale_vacant: 40, developer_market_rentals: 0, developer_rent_regulated: 0, units_owner_occupied: 45, units_second_home: 5, units_investor: 10, seller_incentives: "yes"}
+    expect: {Fannie: ["new", "potential"], Freddie: ["new", "potential"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents", "both-new-incentives"], Freddie: ["both-new-overlays", "both-new-legal-documents", "both-new-incentives"]}
+  - name: "New non-gut conversion with a good report"
+    answers: {units_sold: 60, owners_control_hoa: "no", units_developer_owned: 40, developer_for_sale_vacant: 40, developer_market_rentals: 0, developer_rent_regulated: 0, units_owner_occupied: 45, units_second_home: 5, units_investor: 10, converted_building: "yes", conversion_date: "2026-01-01", gut_rehab: "no", conversion_work_done: "yes", conversion_report: "good report", conversion_working_capital: "yes"}
+    expect: {Fannie: ["new", "potential"], Freddie: ["new", "no flags"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents", "fannie-conversion-may-need-pers"], Freddie: ["both-new-overlays", "both-new-legal-documents"]}
+  - name: "New gut conversion with no report"
+    answers: {units_sold: 60, owners_control_hoa: "no", units_developer_owned: 40, developer_for_sale_vacant: 40, developer_market_rentals: 0, developer_rent_regulated: 0, units_owner_occupied: 45, units_second_home: 5, units_investor: 10, converted_building: "yes", conversion_date: "2026-01-01", gut_rehab: "yes", conversion_work_done: "yes", conversion_report: "no report", conversion_working_capital: "yes"}
+    expect: {Fannie: ["new", "potential"], Freddie: ["new", "no flags"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents", "fannie-conversion-no-report"], Freddie: ["both-new-overlays", "both-new-legal-documents"]}
+  - name: "New non-gut conversion with a bad report"
+    answers: {units_sold: 60, owners_control_hoa: "no", units_developer_owned: 40, developer_for_sale_vacant: 40, developer_market_rentals: 0, developer_rent_regulated: 0, units_owner_occupied: 45, units_second_home: 5, units_investor: 10, converted_building: "yes", conversion_date: "2026-01-01", gut_rehab: "no", conversion_work_done: "yes", conversion_report: "raises concerns", conversion_working_capital: "yes"}
+    expect: {Fannie: ["new", "clear"], Freddie: ["new", "clear"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents", "fannie-conversion-may-need-pers", "fannie-conversion-report-concerns"], Freddie: ["both-new-overlays", "both-new-legal-documents", "freddie-conversion-report-concerns"]}
+  - name: "Sold-out conversion from last year"
+    answers: {converted_building: "yes", conversion_date: "2025-06-01", gut_rehab: "no", conversion_work_done: "yes", conversion_report: "good report", conversion_working_capital: "yes"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["fannie-conversion-recent"], Freddie: []}
+  - name: "Sold-out conversion from 10 years ago"
+    answers: {converted_building: "yes", conversion_date: "2016-06-01", gut_rehab: "no", conversion_work_done: "yes"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "80% sold, new for Fannie Mae only, 45% home buyers"
+    answers: {units_sold: 80, units_developer_owned: 20, developer_for_sale_vacant: 20, developer_market_rentals: 0, developer_rent_regulated: 0, units_owner_occupied: 40, units_second_home: 5, units_investor: 35}
+    expect: {Fannie: ["new", "clear"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents", "both-new-presales"], Freddie: []}
+  - name: "Project type not known"
+    answers: {owners_control_hoa: null}
+    expect: {Fannie: ["unknown", "needs info"], Freddie: ["unknown", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+
+  # Questionnaire form check
+  - name: "Estoppel letter"
+    answers: {form_type: "estoppel letter"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-form-not-a-questionnaire"], Freddie: ["both-form-not-a-questionnaire"]}
+  - name: "Form from exactly 6 months ago"
+    answers: {form_date: "2026-06-22"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Form from 6 months and 1 day ago"
+    answers: {form_date: "2026-06-21"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-form-old"], Freddie: ["both-form-old"]}
+  - name: "Undated form with blanks and no addendum"
+    answers: {form_dated: "no", form_blanks: "yes", form_addendum: "no"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-form-undated", "both-form-incomplete", "both-form-no-addendum"], Freddie: ["both-form-undated", "both-form-incomplete", "both-form-no-addendum"]}
+  - name: "No form yet"
+    answers: {form_type: "no form yet"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Form date not known"
+    answers: {form_date: null}
     expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
     triggers: {Fannie: [], Freddie: []}

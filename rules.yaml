@@ -2191,3 +2191,388 @@
     - "Documents that describe the restrictions"
   request_from: ["HOA", "Management company"]
   owner_checked: "no"
+
+# ---------- Group 6: new construction and conversions ----------
+# These don't run when the project review may be waived.
+
+- id: "both-new-overlays"
+  agency: "Both"
+  topic: "New project"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when:
+    project_type: "new"
+  questions: ["total_units"]
+  flag_when: "total_units > 0"
+  flag_level: "note"
+  explanation: "Some lenders have their own requirements for new projects, such as a different share of units sold. Check with your lender."
+  lender_may_request: []
+  request_from: ["Lender"]
+  owner_checked: "no"
+
+- id: "both-new-legal-documents"
+  agency: "Both"
+  topic: "New project"
+  guide_section: "Fannie B4-2.2-02; Freddie 5701.6"
+  effective_date: "2026-08-05"
+  applies_when:
+    project_type: "new"
+  questions: ["total_units"]
+  flag_when: "total_units > 4"
+  flag_level: "note"
+  explanation: "The lender must review a new project's legal documents, including how they protect mortgage lenders."
+  lender_may_request:
+    - "Filed condominium declaration and amendments"
+    - "Bylaws"
+  request_from: ["Developer", "HOA", "HOA attorney"]
+  owner_checked: "no"
+
+- id: "both-new-presales"
+  agency: "Both"
+  topic: "New project"
+  guide_section: "Fannie B4-2.2-02; Freddie 5701.6"
+  effective_date: "2026-08-05"
+  applies_when:
+    project_type: "new"
+  questions: ["total_units", "units_owner_occupied", "units_second_home", "legal_phases", "phase_units", "phase_home_buyers"]
+  limit: 50
+  flag_when: "home_buyer_percent < limit and (legal_phases == 'no' or phase_home_buyer_percent < limit)"
+  show_math: ["home_buyer_percent", "phase_home_buyer_percent"]
+  flag_level: "clear"
+  explanation: "Less than 50% of the units appear to be sold or under contract to buyers using them as a main or second home."
+  lender_may_request:
+    - "Sales list showing how each buyer will use the unit"
+  request_from: ["Developer", "HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-new-building-phases"
+  agency: "Both"
+  topic: "New project"
+  guide_section: "Fannie B4-2.2-02; Freddie 5701.6"
+  effective_date: "2026-08-05"
+  applies_when:
+    project_type: "new"
+  questions: ["legal_phases", "building_many_phases"]
+  flag_when: "building_many_phases == 'yes'"
+  flag_level: "clear"
+  explanation: "One building appears to have more than one legal phase."
+  lender_may_request:
+    - "Filed condominium declaration and phasing plan"
+  request_from: ["Developer", "HOA"]
+  owner_checked: "no"
+
+- id: "both-new-not-finished"
+  agency: "Both"
+  topic: "New project"
+  guide_section: "Fannie B4-2.2-02; Freddie 5701.6"
+  effective_date: "2026-08-05"
+  applies_when:
+    project_type: "new"
+  questions: ["project_complete", "phase_finished"]
+  flag_when: "phase_finished == 'no'"
+  flag_level: "clear"
+  explanation: "The unit's phase, or an earlier one, doesn't appear to be finished."
+  lender_may_request:
+    - "Construction status and expected completion date"
+  request_from: ["Developer"]
+  owner_checked: "no"
+
+- id: "fannie-new-occupancy-certificate"
+  agency: "Fannie"
+  topic: "New project"
+  guide_section: "B4-2.2-02"
+  effective_date: "2026-08-05"
+  applies_when:
+    project_type: "new"
+  questions: ["project_complete", "certificate_of_occupancy"]
+  flag_when: "certificate_of_occupancy == 'no'"
+  flag_level: "clear"
+  explanation: "A certificate of occupancy doesn't appear to have been issued for the project or phase."
+  lender_may_request:
+    - "Certificate of occupancy"
+  request_from: ["Developer"]
+  owner_checked: "no"
+
+- id: "fannie-new-completion-guarantee"
+  agency: "Fannie"
+  topic: "New project"
+  guide_section: "B4-2.2-02"
+  effective_date: "2026-08-05"
+  applies_when:
+    project_type: "new"
+  questions: ["project_complete", "completion_guarantee"]
+  flag_when: "completion_guarantee == 'no'"
+  flag_level: "potential"
+  explanation: "The project isn't 100% complete, and there appears to be no guarantee that the rest will be finished."
+  lender_may_request:
+    - "Proof of funds or a letter of credit for completion"
+    - "Developer's one-year coverage for construction and structural defects"
+  request_from: ["Developer"]
+  owner_checked: "no"
+
+- id: "freddie-new-developer-dues"
+  agency: "Freddie"
+  topic: "New project"
+  guide_section: "5701.6"
+  effective_date: "2026-08-03"
+  applies_when:
+    project_type: "new"
+  questions: ["total_units", "units_sold", "project_complete", "more_phases", "owners_control_hoa", "units_developer_owned", "developer_pays_dues"]
+  flag_when: "developer_pays_dues == 'no'"
+  flag_level: "clear"
+  explanation: "The developer doesn't appear to be paying HOA dues on its unsold units."
+  lender_may_request:
+    - "Dues payment records for the developer's units"
+  request_from: ["HOA", "Management company", "Developer"]
+  owner_checked: "no"
+
+- id: "both-new-incentives"
+  agency: "Both"
+  topic: "New project"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.6(l)"
+  effective_date: "2026-11-04"
+  applies_when:
+    project_type: "new"
+  questions: ["seller_incentives"]
+  flag_when: "seller_incentives == 'yes'"
+  flag_level: "potential"
+  explanation: "The developer or seller is offering incentives. The lender must check that they are within the limits and fully disclosed."
+  lender_may_request:
+    - "Sales contract and every incentive offered"
+  request_from: ["Developer", "Seller"]
+  owner_checked: "no"
+
+- id: "fannie-conversion-may-need-pers"
+  agency: "Fannie"
+  topic: "Conversion"
+  guide_section: "B4-2.2-01 and B4-2.2-04"
+  effective_date: "2026-08-05"
+  applies_when:
+    project_type: "new"
+    min_units: 5
+  questions: ["converted_building", "gut_rehab", "unit_styles"]
+  flag_when: "converted_building == 'yes' and gut_rehab == 'no' and (unit_styles == 'all attached' or unit_styles == 'mix')"
+  flag_level: "potential"
+  explanation: "May need a PERS review by Fannie Mae. Check with the lender, since lenders may handle this differently."
+  lender_may_request:
+    - "Architect's or engineer's report for the conversion"
+    - "Reserve study"
+    - "Description of the conversion work"
+  request_from: ["Developer", "HOA"]
+  owner_checked: "no"
+
+- id: "fannie-conversion-recent"
+  agency: "Fannie"
+  topic: "Conversion"
+  guide_section: "B4-2.1-01"
+  effective_date: "2026-08-05"
+  applies_when:
+    project_type: "established"
+  questions: ["converted_building", "conversion_date"]
+  flag_when: "converted_building == 'yes' and conversion_date >= months_ago(36)"
+  flag_level: "note"
+  explanation: "This is a recent conversion. Fannie Mae may treat newly converted projects as new, so the lender may use its new project requirements."
+  lender_may_request: []
+  request_from: ["Lender"]
+  owner_checked: "no"
+
+- id: "fannie-conversion-report-concerns"
+  agency: "Fannie"
+  topic: "Conversion"
+  guide_section: "B4-2.2-01"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["converted_building", "conversion_date", "conversion_report"]
+  flag_when: "conversion_report == 'raises concerns'"
+  flag_level: "clear"
+  explanation: "The conversion report appears to raise concerns about the building or its major systems."
+  lender_may_request:
+    - "Architect's or engineer's report for the conversion"
+  request_from: ["Developer", "HOA"]
+  owner_checked: "no"
+
+- id: "fannie-conversion-no-report"
+  agency: "Fannie"
+  topic: "Conversion"
+  guide_section: "B4-2.2-01"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["converted_building", "conversion_date", "conversion_report"]
+  flag_when: "conversion_report == 'no report'"
+  flag_level: "potential"
+  explanation: "The condo was created in the last 3 years. Fannie Mae asks for the architect's or engineer's report."
+  lender_may_request:
+    - "Architect's or engineer's report for the conversion"
+  request_from: ["Developer", "HOA"]
+  owner_checked: "no"
+
+- id: "freddie-conversion-report-concerns"
+  agency: "Freddie"
+  topic: "Conversion"
+  guide_section: "5701.6"
+  effective_date: "2026-08-03"
+  applies_when:
+    project_type: "new"
+  questions: ["converted_building", "conversion_date", "gut_rehab", "conversion_report"]
+  flag_when: "gut_rehab == 'no' and conversion_report == 'raises concerns'"
+  flag_level: "clear"
+  explanation: "The conversion report appears to raise concerns about the building or its major systems."
+  lender_may_request:
+    - "Architect's or engineer's report for the conversion"
+  request_from: ["Developer", "HOA"]
+  owner_checked: "no"
+
+- id: "freddie-conversion-no-report"
+  agency: "Freddie"
+  topic: "Conversion"
+  guide_section: "5701.6"
+  effective_date: "2026-08-03"
+  applies_when:
+    project_type: "new"
+  questions: ["converted_building", "conversion_date", "gut_rehab", "conversion_report"]
+  flag_when: "gut_rehab == 'no' and conversion_report == 'no report'"
+  flag_level: "potential"
+  explanation: "The condo was created in the last 3 years without a gut rehab. Freddie Mac asks for the engineer's report."
+  lender_may_request:
+    - "Architect's or engineer's report for the conversion"
+  request_from: ["Developer", "HOA"]
+  owner_checked: "no"
+
+- id: "both-conversion-work"
+  agency: "Both"
+  topic: "Conversion"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.6"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["converted_building", "conversion_work_done"]
+  flag_when: "conversion_work_done == 'no'"
+  flag_level: "potential"
+  explanation: "The conversion work may not be finished, or may not have been done professionally."
+  lender_may_request:
+    - "Description and status of the conversion work"
+  request_from: ["Developer", "HOA"]
+  owner_checked: "no"
+
+- id: "freddie-conversion-working-capital"
+  agency: "Freddie"
+  topic: "Conversion"
+  guide_section: "5701.6"
+  effective_date: "2026-08-03"
+  applies_when:
+    project_type: "new"
+  questions: ["converted_building", "conversion_date", "conversion_working_capital"]
+  flag_when: "conversion_working_capital == 'no'"
+  flag_level: "clear"
+  explanation: "The recently converted project doesn't appear to have a working capital fund."
+  lender_may_request:
+    - "Proof of the working capital fund"
+  request_from: ["Developer", "HOA"]
+  owner_checked: "no"
+
+# ---------- Questionnaire form check ----------
+# These don't run when the project review may be waived.
+
+- id: "both-form-not-a-questionnaire"
+  agency: "Both"
+  topic: "Questionnaire"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["form_type"]
+  flag_when: "form_type == 'estoppel letter' or form_type == 'resale certificate'"
+  flag_level: "potential"
+  explanation: "Lenders generally don't accept this in place of a condo questionnaire, because it doesn't answer lender-specific questions."
+  lender_may_request:
+    - "Completed lender questionnaire"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-form-limited"
+  agency: "Both"
+  topic: "Questionnaire"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["form_type"]
+  flag_when: "form_type == 'limited or streamlined questionnaire'"
+  flag_level: "potential"
+  explanation: "The lender will likely ask for a full review questionnaire."
+  lender_may_request:
+    - "Full review questionnaire"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-form-undated"
+  agency: "Both"
+  topic: "Questionnaire"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["form_type", "form_dated"]
+  flag_when: "form_dated == 'no'"
+  flag_level: "potential"
+  explanation: "The form is not dated."
+  lender_may_request:
+    - "Updated, dated lender questionnaire"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-form-old"
+  agency: "Both"
+  topic: "Questionnaire"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["form_type", "form_dated", "form_date"]
+  flag_when: "form_date < months_ago(6)"
+  flag_level: "potential"
+  explanation: "The form was completed more than 6 months ago. Some lenders won't accept it."
+  lender_may_request:
+    - "Updated, dated lender questionnaire"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-form-handwriting"
+  agency: "Both"
+  topic: "Questionnaire"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["form_type", "form_handwriting"]
+  flag_when: "form_handwriting == 'yes'"
+  flag_level: "potential"
+  explanation: "Some handwriting is hard to read or has been changed. The lender may question these answers."
+  lender_may_request:
+    - "A clean copy of the questionnaire"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-form-incomplete"
+  agency: "Both"
+  topic: "Questionnaire"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["form_type", "form_blanks"]
+  flag_when: "form_blanks == 'yes'"
+  flag_level: "potential"
+  explanation: "The form is incomplete."
+  lender_may_request:
+    - "Answers to the blank questions"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-form-no-addendum"
+  agency: "Both"
+  topic: "Questionnaire"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["form_type", "form_addendum"]
+  flag_when: "form_addendum == 'no'"
+  flag_level: "potential"
+  explanation: "The building safety addendum is missing. The lender will likely ask for it."
+  lender_may_request:
+    - "Form 1076 addendum"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"

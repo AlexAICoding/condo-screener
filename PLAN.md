@@ -195,6 +195,10 @@ A short section near the start of the questionnaire works out the project type *
 | Non-gut conversion | Judged by the established tests. **If not established, attached, and 5 or more residential units:** potential red flag, "May need a PERS review by Fannie Mae — check with your lender". The guide says ">4 units" in B4-2.2-01 but ">10 units" in B4-2.2-04, so the tool uses the stricter one. For a conversion legally created within 3 years, an architect's or engineer's report is also needed (B4-2.2-01) | Judged by the established tests. If legally created within 3 years, an engineer's report is needed: structurally sound, and major systems' remaining life. The lender may ask the HOA for it |
 | Hotel conversion | Red flag unless it was a gut rehab and no hotel traits remain | Same (5701.3(b)) |
 
+Fannie Mae's guide also calls any "newly converted" project new, without saying how recent that is. The tool still uses the established tests, and shows a Note on conversions from the last 3 years.
+
+Freddie Mac also needs a recently converted new project to have a working capital fund.
+
 So one project can be **Established for Freddie and New for Fannie**: for example, 80% sold with no rental holdback. The results show both.
 
 Any "Don't know" answer gives **Needs more information** for the type. The tool then shows both the new-project and established-project rules, labelled "may apply".
@@ -456,6 +460,11 @@ From Form 1076 and the guides' lists of project types they don't accept. Each is
 ### New construction
 
 - Uses Fannie B4-2.2-02 and Freddie 5701.6, including at least 50% of units sold or under contract to primary or second-home buyers. For phased projects, the subject phase is counted together with all prior phases.
+- One building can't have more than one legal phase, and the unit's phase and all earlier ones must be finished except for buyer choices.
+- Fannie Mae also needs a certificate of occupancy, and a guarantee that any unfinished work will be completed.
+- Freddie Mac needs the developer to pay dues on unsold units once other owners are paying.
+- Developer or seller incentives are a potential red flag.
+- The lender must review a new project's legal documents (Note).
 - Always shows: "Some lenders have their own, different requirements for new projects (overlays), such as a different presale percentage. Check with your lender."
 
 ### HOA master insurance

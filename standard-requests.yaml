@@ -1,0 +1,42 @@
+# The "Typically requested" list, shown on every result even when nothing is flagged.
+
+- id: "questionnaire"
+  request: "Full review lender questionnaire"
+  note: "Avoid limited or streamlined questionnaires."
+  request_from: ["HOA", "Management company"]
+
+- id: "budget"
+  request: "Full, HOA-approved budget"
+  note: ""
+  request_from: ["HOA", "Management company"]
+
+- id: "master-policy"
+  request: "Current HOA master insurance policy"
+  note: "It should not be expired, and should show property, liability and fidelity (crime) coverage."
+  request_from: ["Insurance provider"]
+
+- id: "flood-policy"
+  request: "Flood policy"
+  note: "Only if the project is in a flood zone."
+  show_when: "flood_zone == 'yes'"
+  request_from: ["Insurance provider"]
+
+- id: "rules"
+  request: "Rules and regulations"
+  note: "Used to confirm the project is not a condotel."
+  request_from: ["HOA", "Management company"]
+
+- id: "declaration"
+  request: "Filed condominium declaration"
+  note: "Used to confirm the project is not a condotel."
+  request_from: ["HOA", "Management company"]
+
+- id: "bylaws"
+  request: "Bylaws"
+  note: "Used to confirm the project is not a condotel."
+  request_from: ["HOA", "Management company"]
+
+- id: "third-party-agreements"
+  request: "Agreements between the HOA and third parties"
+  note: "Used to confirm the project is not a condotel. For example, rental, management, hotel-service or amenity agreements."
+  request_from: ["HOA", "Management company"]
