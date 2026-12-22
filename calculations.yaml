@@ -20,3 +20,11 @@
 - id: "units_late_30_or_more"
   label: "Units 30 or more days late"
   formula: "units_late_60 + units_late_30"
+
+- id: "reserve_percent"
+  label: "Reserves as a share of dues income"
+  formula: "budget_reserves / budget_dues_income * 100"
+
+- id: "study_shortfall"
+  label: "Study recommends minus budget"
+  formula: "study_recommended - budget_reserves"

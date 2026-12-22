@@ -281,3 +281,430 @@
     - "Updated delinquency report closer to closing"
   request_from: ["Management company", "HOA"]
   owner_checked: "no"
+
+# ---------- Group 3: budget, reserves and special assessments ----------
+# These don't run when the project review may be waived.
+
+- id: "both-budget-calendar-year"
+  agency: "Both"
+  topic: "Budget"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["budget_period", "budget_year"]
+  flag_when: "budget_period == 'calendar year' and budget_year > 0"
+  show_math: ["budget_year"]
+  flag_level: "note"
+  explanation: "The budget only shows a year, so it is treated as ending on December 31 of that year."
+  lender_may_request: []
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-budget-no-period"
+  agency: "Both"
+  topic: "Budget"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["budget_period"]
+  flag_when: "budget_period == 'not stated'"
+  flag_level: "needs_info"
+  explanation: "The budget doesn't show what period it covers."
+  lender_may_request:
+    - "A budget that shows its budget year"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-budget-expired"
+  agency: "Both"
+  topic: "Budget"
+  guide_section: "Freddie 5701.5(b); common lender practice"
+  effective_date: "2026-08-03"
+  applies_when: {}
+  questions: ["budget_period", "budget_year", "budget_end"]
+  flag_when: "(budget_period == 'calendar year' and budget_year < year(today)) or (budget_period == 'fiscal year' and budget_end < today)"
+  flag_level: "potential"
+  explanation: "The budget has expired. The other budget checks still used its numbers."
+  lender_may_request:
+    - "The current budget"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-budget-not-started"
+  agency: "Both"
+  topic: "Budget"
+  guide_section: "Freddie 5701.5(b); common lender practice"
+  effective_date: "2026-08-03"
+  applies_when: {}
+  questions: ["budget_period", "budget_year", "budget_start"]
+  flag_when: "(budget_period == 'calendar year' and budget_year > year(today)) or (budget_period == 'fiscal year' and budget_start > today)"
+  flag_level: "note"
+  explanation: "This budget hasn't started yet. The lender may also ask for the budget in effect now."
+  lender_may_request:
+    - "The current budget"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-budget-incomplete"
+  agency: "Both"
+  topic: "Budget"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["budget_shows_both"]
+  flag_when: "budget_shows_both == 'no'"
+  flag_level: "potential"
+  explanation: "The budget must show both income and expenses."
+  lender_may_request:
+    - "A complete budget"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-budget-proposed"
+  agency: "Both"
+  topic: "Budget"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["budget_adopted"]
+  flag_when: "budget_adopted == 'proposed or draft'"
+  flag_level: "potential"
+  explanation: "The budget is proposed or a draft. The board doesn't appear to have adopted it."
+  lender_may_request:
+    - "The adopted budget"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "fannie-reserves-10-low"
+  agency: "Fannie"
+  topic: "Reserves"
+  guide_section: "B4-2.2-01"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["budget_dues_income", "budget_reserves", "reserve_study", "study_date", "study_highest_recommended", "study_baseline"]
+  limit: 10
+  flag_when: "reserve_percent < limit and (reserve_study == 'no' or study_date < months_ago(36) or study_highest_recommended > budget_reserves or study_baseline == 'yes')"
+  show_math: ["budget_reserves / budget_dues_income"]
+  flag_level: "clear"
+  explanation: "The budget appears to put less than 10% of dues income into reserves, and a reserve study doesn't appear to make up for it."
+  lender_may_request:
+    - "The board's plan for funding reserves"
+    - "The current reserve study"
+    - "The latest reserve account statement"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "fannie-reserves-10-alternative"
+  agency: "Fannie"
+  topic: "Reserves"
+  guide_section: "B4-2.2-01"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["budget_dues_income", "budget_reserves", "reserve_study", "study_date", "study_highest_recommended", "study_baseline"]
+  limit: 10
+  flag_when: "reserve_percent < limit and (reserve_study == 'yes' and study_date >= months_ago(36) and study_highest_recommended <= budget_reserves and study_baseline == 'no')"
+  show_math: ["budget_reserves / budget_dues_income"]
+  flag_level: "potential"
+  explanation: "The budget appears to put less than 10% of dues income into reserves. The lender may be able to use a reserve study instead, but must review it."
+  lender_may_request:
+    - "The full reserve study"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-reserves-10-low"
+  agency: "Freddie"
+  topic: "Reserves"
+  guide_section: "5701.5(b) and 5701.6(b)"
+  effective_date: "2026-08-03"
+  applies_when:
+    condition: "application_date < '2027-01-04'"
+  questions: ["budget_dues_income", "budget_reserves", "reserve_study", "study_date", "study_highest_recommended", "study_baseline", "application_date", "owners_control_hoa", "working_capital_fund"]
+  limit: 10
+  flag_when: "reserve_percent < limit and (reserve_study == 'no' or study_date < months_ago(36) or study_highest_recommended > budget_reserves or study_baseline == 'yes') and (owners_control_hoa == 'yes' or working_capital_fund == 'no')"
+  show_math: ["budget_reserves / budget_dues_income"]
+  flag_level: "clear"
+  explanation: "The budget appears to put less than 10% of dues income into reserves, and a reserve study or a working capital fund doesn't appear to make up for it."
+  lender_may_request:
+    - "The board's plan for funding reserves"
+    - "The current reserve study"
+    - "The latest reserve account statement"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-reserves-10-alternative"
+  agency: "Freddie"
+  topic: "Reserves"
+  guide_section: "5701.5(b) and 5701.6(b)"
+  effective_date: "2026-08-03"
+  applies_when:
+    condition: "application_date < '2027-01-04'"
+  questions: ["budget_dues_income", "budget_reserves", "reserve_study", "study_date", "study_highest_recommended", "study_baseline", "application_date", "working_capital_fund"]
+  limit: 10
+  flag_when: "reserve_percent < limit and ((reserve_study == 'yes' and study_date >= months_ago(36) and study_highest_recommended <= budget_reserves and study_baseline == 'no') or working_capital_fund == 'yes')"
+  show_math: ["budget_reserves / budget_dues_income"]
+  flag_level: "potential"
+  explanation: "The budget appears to put less than 10% of dues income into reserves. The lender may be able to use a reserve study or a working capital fund instead, but must review it."
+  lender_may_request:
+    - "The full reserve study"
+    - "Project documents that require the working capital payment"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-reserves-15-low"
+  agency: "Freddie"
+  topic: "Reserves"
+  guide_section: "5701.5(b) and 5701.6 (January 4, 2027 versions)"
+  effective_date: "2027-01-04"
+  goes_by_application_date: "yes"
+  applies_when:
+    condition: "application_date >= '2027-01-04'"
+  questions: ["budget_dues_income", "budget_reserves", "reserve_study", "study_date", "study_highest_recommended", "study_baseline", "application_date", "owners_control_hoa", "working_capital_fund"]
+  limit: 15
+  flag_when: "reserve_percent < limit and (reserve_study == 'no' or study_date < months_ago(36) or study_highest_recommended > budget_reserves or study_baseline == 'yes') and (owners_control_hoa == 'yes' or working_capital_fund == 'no')"
+  show_math: ["budget_reserves / budget_dues_income"]
+  flag_level: "clear"
+  explanation: "The budget appears to put less than 15% of dues income into reserves, and a reserve study or a working capital fund doesn't appear to make up for it."
+  lender_may_request:
+    - "The board's plan for funding reserves"
+    - "The current reserve study"
+    - "The latest reserve account statement"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-reserves-15-alternative"
+  agency: "Freddie"
+  topic: "Reserves"
+  guide_section: "5701.5(b) and 5701.6 (January 4, 2027 versions)"
+  effective_date: "2027-01-04"
+  goes_by_application_date: "yes"
+  applies_when:
+    condition: "application_date >= '2027-01-04'"
+  questions: ["budget_dues_income", "budget_reserves", "reserve_study", "study_date", "study_highest_recommended", "study_baseline", "application_date", "working_capital_fund"]
+  limit: 15
+  flag_when: "reserve_percent < limit and ((reserve_study == 'yes' and study_date >= months_ago(36) and study_highest_recommended <= budget_reserves and study_baseline == 'no') or working_capital_fund == 'yes')"
+  show_math: ["budget_reserves / budget_dues_income"]
+  flag_level: "potential"
+  explanation: "The budget appears to put less than 15% of dues income into reserves. The lender may be able to use a reserve study or a working capital fund instead, but must review it."
+  lender_may_request:
+    - "The full reserve study"
+    - "Project documents that require the working capital payment"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-reserves-change-coming"
+  agency: "Freddie"
+  topic: "Reserves"
+  guide_section: "5701.5(b) and 5701.6 (January 4, 2027 versions)"
+  effective_date: "2027-01-04"
+  goes_by_application_date: "yes"
+  applies_when: {}
+  questions: ["budget_dues_income", "budget_reserves", "application_date"]
+  flag_when: "reserve_percent >= 10 and reserve_percent < 15 and application_date < '2027-01-04'"
+  show_math: ["budget_reserves / budget_dues_income"]
+  flag_level: "watch"
+  explanation: "Freddie Mac's reserve minimum goes up to 15% for applications received on or after January 4, 2027. This budget is below that."
+  lender_may_request: []
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-study-old"
+  agency: "Both"
+  topic: "Reserves"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(d) and 5701.6(j)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["reserve_study", "study_date"]
+  must_answer: "yes"
+  flag_when: "study_date < months_ago(36)"
+  flag_level: "note"
+  explanation: "The reserve study is over 3 years old. Some lenders may consider it too old."
+  lender_may_request:
+    - "An updated reserve study"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-study-shortfall"
+  agency: "Both"
+  topic: "Reserves"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["study_covers_budget_year", "study_recommended", "budget_reserves"]
+  flag_when: "study_covers_budget_year == 'yes' and study_shortfall > 0"
+  show_math: ["budget_reserves", "study_recommended", "study_shortfall"]
+  flag_level: "potential"
+  explanation: "The budget puts less into reserves than the reserve study recommends. The lender may question whether reserves are adequate."
+  lender_may_request:
+    - "The board's explanation or funding plan"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-study-no-budget-year"
+  agency: "Both"
+  topic: "Reserves"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["study_covers_budget_year"]
+  flag_when: "study_covers_budget_year == 'no'"
+  flag_level: "note"
+  explanation: "The study doesn't show a recommendation for the budget year, so the two can't be compared."
+  lender_may_request: []
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-deductible-funding"
+  agency: "Freddie"
+  topic: "Budget"
+  guide_section: "5701.5(b) and 5701.6(b)"
+  effective_date: "2026-08-03"
+  applies_when: {}
+  questions: ["budget_funds_deductibles"]
+  flag_when: "budget_funds_deductibles == 'no'"
+  flag_level: "potential"
+  explanation: "The budget doesn't appear to include money for insurance deductibles. Freddie Mac requires adequate funding for them."
+  lender_may_request:
+    - "How the HOA would pay its insurance deductibles"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "fannie-business-income"
+  agency: "Fannie"
+  topic: "HOA income"
+  guide_section: "B4-2.1-03"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["hoa_other_income", "budget_total_income", "income_business"]
+  limit: 10
+  flag_when: "hoa_other_income == 'yes' and income_business / budget_total_income * 100 > limit"
+  show_math: ["income_business / budget_total_income"]
+  flag_level: "clear"
+  explanation: "More than 10% of the HOA's budgeted income appears to come from businesses open to the public."
+  lender_may_request:
+    - "Breakdown of the HOA's income by source"
+    - "Agreements or leases behind that income"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "fannie-amenity-unit-income"
+  agency: "Fannie"
+  topic: "HOA income"
+  guide_section: "B4-2.1-03"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["hoa_other_income", "budget_total_income", "income_amenities_units"]
+  limit: 15
+  flag_when: "hoa_other_income == 'yes' and income_amenities_units / budget_total_income * 100 > limit"
+  show_math: ["income_amenities_units / budget_total_income"]
+  flag_level: "clear"
+  explanation: "More than 15% of the HOA's budgeted income appears to come from amenities or renting foreclosed units."
+  lender_may_request:
+    - "Breakdown of the HOA's income by source"
+    - "Agreements or leases behind that income"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-parking-income"
+  agency: "Freddie"
+  topic: "HOA income"
+  guide_section: "5701.5(b) and 5701.6(b)"
+  effective_date: "2026-08-03"
+  applies_when: {}
+  questions: ["hoa_other_income", "budget_total_income", "income_parking"]
+  limit: 10
+  flag_when: "hoa_other_income == 'yes' and income_parking / budget_total_income * 100 > limit"
+  show_math: ["income_parking / budget_total_income"]
+  flag_level: "clear"
+  explanation: "More than 10% of the HOA's budgeted income appears to come from commercial parking."
+  lender_may_request:
+    - "Breakdown of the HOA's income by source"
+    - "Agreements or leases behind that income"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-hoa-loan"
+  agency: "Both"
+  topic: "Budget"
+  guide_section: "Form 1076, Addendum 12"
+  effective_date: "2021-12-01"
+  applies_when: {}
+  questions: ["hoa_loan"]
+  flag_when: "hoa_loan == 'yes'"
+  flag_level: "note"
+  explanation: "The HOA has borrowed money. The lender may ask about the loan."
+  lender_may_request:
+    - "Loan amount, terms and purpose"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-special-assessment-details"
+  agency: "Both"
+  topic: "Special assessments"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(n)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  check_each: "special assessment"
+  questions: ["special_assessments", "sa_purpose", "sa_status", "sa_approved_date", "sa_original_amount", "sa_remaining_amount", "sa_start_date", "sa_end_date", "sa_payment_type", "sa_payment_amount", "sa_units_late_60", "sa_balance_at_closing", "sa_closing_amount"]
+  must_answer: "yes"
+  flag_when: "special_assessments == 'yes'"
+  flag_level: "note"
+  explanation: "A special assessment is disclosed. Lenders will ask for more details about each one."
+  lender_may_request:
+    - "Purpose, approval date and status"
+    - "Original amount and amount left to collect"
+    - "Start and end dates"
+    - "Payment amount, and whether it is monthly or one time"
+    - "Number of units 60 or more days late on it"
+    - "Balance due at closing for the unit, if any"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-special-assessment-late"
+  agency: "Both"
+  topic: "Special assessments"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(c) and 5701.6(c)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  check_each: "special assessment"
+  questions: ["special_assessments", "total_units", "sa_units_late_60"]
+  limit: 15
+  flag_when: "special_assessments == 'yes' and sa_units_late_60 / total_units * 100 > limit"
+  show_math: ["sa_units_late_60 / total_units"]
+  flag_level: "clear"
+  explanation: "More than 15% of the units appear to be 60 or more days late on this special assessment."
+  lender_may_request:
+    - "Delinquency report for the special assessment"
+  request_from: ["Management company", "HOA"]
+  owner_checked: "no"
+
+- id: "both-special-assessment-closing"
+  agency: "Both"
+  topic: "Special assessments"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  check_each: "special assessment"
+  questions: ["sa_balance_at_closing"]
+  flag_when: "sa_balance_at_closing == 'yes'"
+  show_math: ["sa_closing_amount"]
+  flag_level: "note"
+  explanation: "A special assessment balance is due at closing. The lender will want to know who is paying it."
+  lender_may_request:
+    - "Payoff statement for the unit"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-special-assessment-mismatch"
+  agency: "Both"
+  topic: "Special assessments"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  questions: ["special_assessments", "budget_special_assessment"]
+  flag_when: "(special_assessments == 'yes' and budget_special_assessment == 'no') or (special_assessments == 'no' and budget_special_assessment == 'yes')"
+  flag_level: "note"
+  explanation: "The budget and the other answers don't agree about a special assessment."
+  lender_may_request:
+    - "Confirmation of any current or planned special assessments"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"

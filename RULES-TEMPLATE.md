@@ -41,12 +41,15 @@ Lines that start with `#` are notes to yourself. The tool ignores them.
 | `agency` | `Fannie`, `Freddie` or `Both`. If the limits differ, write one rule for each |
 | `topic` | The heading it appears under, such as `Ownership` |
 | `guide_section` | Where the rule comes from, such as `B4-2.1-03` |
-| `effective_date` | The date of that guide section, as `YYYY-MM-DD`. A future date puts the rule on the Watch list |
+| `effective_date` | The date of that guide section, as `YYYY-MM-DD`. A future date puts the rule on the Watch list. Leave it blank for common lender practice |
+| `goes_by_application_date` | `yes` if the rule depends on the loan application date. A future `effective_date` then doesn't put it on the Watch list |
 | `applies_when` | Which projects it covers. `{}` means every project. Otherwise use `min_units`, `max_units` or `condition` |
 | `runs_if_waived` | `yes` if the check still runs when the project review may be waived. Leave the line out for `no` |
-| `questions` | The questions it needs. If the answers given already trigger the flag, it shows. Otherwise, if any is unanswered, the result is "Needs more information". Notes and the Watch list never change the result, so an unanswered question there doesn't either |
+| `check_each` | Runs the rule once for each item, such as `special assessment` |
+| `questions` | The questions it needs. If the answers given already trigger the flag, it shows. If an unanswered one could still trigger it, the result is "Needs more information". Notes and the Watch list never change the result, so an unanswered question there doesn't either |
+| `must_answer` | `yes` if every question here needs an answer, even on a note. Any unanswered one gives "Needs more information" |
 | `limit` | The number in the guide. Leave this line out if there isn't one |
-| `flag_when` | What triggers the flag. Put answers in 'single quotes', such as `'yes'` |
+| `flag_when` | What triggers the flag. Put answers in 'single quotes', such as `'yes'`. Dates look like `'2027-01-04'`. `today`, `year(today)` and `months_ago(36)` also work |
 | `show_math` | Numbers to show with the result, such as units ÷ total units. Leave the line out if there aren't any |
 | `flag_level` | See the next table |
 | `explanation` | The plain-English message the user sees |
@@ -58,6 +61,7 @@ Lines that start with `#` are notes to yourself. The tool ignores them.
 |---|---|---|
 | `clear` | Red flag found | Yes |
 | `potential` | Potential red flag – review | Yes |
+| `needs_info` | Needs more information | Yes |
 | `note` | Note | No |
 | `watch` | Watch list | No |
 
@@ -155,7 +159,7 @@ Questions live in `questions.yaml`. Each is written once, and many rules can use
   section: "Condotel"
   text: "Does the project offer hotel-type services, such as a registration desk, daily cleaning or short-term rentals?"
   help: "Check the HOA website, the rules and any management agreements."
-  answer_type: "yes_no"        # yes_no, number, money, date or choice
+  answer_type: "yes_no"        # yes_no, number, money, date, choice or text
   form_1076_line: "I.8a"       # leave blank if the form doesn't ask it
 ```
 
@@ -163,6 +167,8 @@ Every question automatically gets a "Don't know" choice.
 
 Add `ask_when` to ask a question only in some cases, such as `ask_when: "unit_styles == 'mix'"`. A question that isn't
 asked doesn't count as unanswered, and a number that isn't asked for counts as 0.
+
+Add `ask_for_each: "special assessment"` to ask a question once for every special assessment.
 
 ## Calculated numbers
 

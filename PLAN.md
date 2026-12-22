@@ -295,7 +295,7 @@ The tool always shows the calculation: units ÷ total units = %.
 | Income or expenses are missing | Potential red flag | "Budget must show both income and expenses. The lender may ask for a complete budget." |
 | Proposed or draft, not yet approved | Potential red flag | "Budget is not board-approved. The lender may ask for the adopted budget." Request from: HOA / management company |
 
-The reserve check (10% of the budget, and Freddie's 15% from 01/04/2027 on the Watch list) and Freddie's deductible-funding check both use this budget. When the budget has expired, they still run, and carry the note "based on an expired budget".
+The reserve, HOA income and Freddie deductible-funding checks all use this budget. When it has expired, they still run, and the expired-budget flag says so. A budget that hasn't started yet gets a Note: the lender may also ask for the one in effect now.
 
 ### Reserve study
 
@@ -317,9 +317,17 @@ The reserve check (10% of the budget, and Freddie's 15% from 01/04/2027 on the W
 | Major expenses entered | Always listed, soonest first, with the **cost per unit** (cost ÷ total units) | "Upcoming major expenses the HOA will face." |
 | An expense is within 12 months, not fully funded, and over $10,000 per unit | Red flag. This is the **critical repairs** rule (Fannie B4-2.1-03, Freddie 5701.3(n)) | The lender may ask for the funding plan, special assessment details, or contracts (from the HOA / management company) |
 
-How this ties to the reserve rules: both agencies require **10% reserves** in the budget. The percentage is the **budgeted reserve allocation ÷ annual budgeted assessment income**. Both guides allow some income to be left out, such as special assessments and utilities collected from owners. Both (Fannie B4-2.2-01, Freddie 5701.5) also accept a reserve study from the last 3 years (36 months) in place of the percentage, but only if the budget includes the study's highest recommended contribution. So if the budget is under 10% and the study is too old, or the budget contributes less than it recommends, the reserve rule raises its own red flag. The age of the study alone is never the red flag.
+How this ties to the reserve rules: both agencies require **10% reserves** in the budget. The percentage is the **budgeted reserve allocation ÷ annual budgeted assessment income**. Both guides allow some income to be left out, such as special assessments and utilities collected from owners. Both (Fannie B4-2.2-01, Freddie 5701.5) also accept a reserve study from the last 3 years (36 months) in place of the percentage, but only if the budget includes the study's highest recommended contribution and the study doesn't use baseline funding, which lets the balance fall close to zero.
 
-Freddie's minimum rises to 15% for applications received on or after January 4, 2027. See open item 1.
+| Reserves are under the minimum, and... | Result |
+|---|---|
+| There is no study, or it is too old, uses baseline funding, or recommends more than the budget | Red flag |
+| The study appears to meet those tests | Potential red flag. The lender must review the study |
+| New project, Freddie Mac only: buyers must pay at least 2 months of dues into a working capital fund at closing | Potential red flag. The lender must review the project documents |
+
+The age of the study alone is never the red flag.
+
+Freddie's minimum rises to 15% for applications received on or after January 4, 2027. The tool asks for the application date when reserves are under 15%, and uses the minimum for that date. Earlier applications with 10% to 15% reserves get a Watch list item about the change.
 
 ### Critical repairs and special assessments
 
@@ -643,7 +651,5 @@ site so documents can be read in the browser. It will be hosted on GitHub Pages.
 
 ## Open items
 
-1. **Freddie Mac's 15% reserve rule** starts January 4, 2027, probably before launch. If so, `rules.yaml` starts with 15%, not
-   10%, plus a note that applications received earlier use 10%.
-2. **Commercial parking.** Compare both guides' commercial space tables line by line when writing that rule.
-3. **PERS unit count.** B4-2.2-01 says more than 4 units and B4-2.2-04 says more than 10. The tool uses the stricter one.
+1. **Commercial parking.** Compare both guides' commercial space tables line by line when writing that rule.
+2. **PERS unit count.** B4-2.2-01 says more than 4 units and B4-2.2-04 says more than 10. The tool uses the stricter one.

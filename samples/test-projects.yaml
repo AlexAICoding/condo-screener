@@ -1,7 +1,10 @@
 # Made-up projects with the results we expect. None of these are real.
 # A blank (null) answer means "Don't know". Anything not listed in "answers" uses the usual answer below.
 
-usual_answers: &usual
+# The tests pretend today is this date.
+today: "2026-12-22"
+
+usual_answers:
   total_units: 100
   unit_styles: "all attached"
   units_sold: 100
@@ -23,6 +26,35 @@ usual_answers: &usual
   units_investor: 20
   units_late_60: 0
   units_late_30: 0
+  budget_period: "fiscal year"
+  budget_start: "2026-01-01"
+  budget_end: "2026-12-31"
+  budget_shows_both: "yes"
+  budget_adopted: "adopted"
+  budget_dues_income: 240000
+  budget_reserves: 36000
+  budget_funds_deductibles: "yes"
+  hoa_other_income: "no"
+  hoa_loan: "no"
+  reserve_study: "yes"
+  study_date: "2025-06-01"
+  study_covers_budget_year: "yes"
+  study_recommended: 36000
+  budget_special_assessment: "no"
+
+# One made-up special assessment with every detail filled in.
+usual_special_assessment:
+  sa_purpose: "Lobby remodel"
+  sa_status: "being collected"
+  sa_approved_date: "2026-01-15"
+  sa_original_amount: 100000
+  sa_remaining_amount: 40000
+  sa_start_date: "2026-03-01"
+  sa_end_date: "2027-02-28"
+  sa_payment_type: "monthly"
+  sa_payment_amount: 83
+  sa_units_late_60: 0
+  sa_balance_at_closing: "no"
 
 # "expect" is the project type and the most serious result. "triggers" is the exact list of rules that should show.
 projects:
@@ -36,7 +68,7 @@ projects:
     answers: {units_sold: 80, units_developer_owned: 20, developer_for_sale_vacant: 0, developer_market_rentals: 20, developer_rent_regulated: 0, developer_dues_current: "yes"}
     expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
   - name: "Same, but with a special assessment"
-    answers: {units_sold: 80, units_developer_owned: 20, developer_for_sale_vacant: 0, developer_market_rentals: 20, developer_rent_regulated: 0, developer_dues_current: "yes", special_assessments: "yes"}
+    answers: {units_sold: 80, units_developer_owned: 20, developer_for_sale_vacant: 0, developer_market_rentals: 20, developer_rent_regulated: 0, developer_dues_current: "yes", special_assessments: "yes", budget_special_assessment: "yes", special_assessment_list: [{}]}
     expect: {Fannie: ["new", "no flags"], Freddie: ["established", "no flags"]}
   - name: "Exactly 90% sold"
     answers: {units_sold: 90, units_developer_owned: 10, developer_for_sale_vacant: 10, developer_market_rentals: 0, developer_rent_regulated: 0}
@@ -172,3 +204,141 @@ projects:
     answers: {units_hoa_owned: 22, units_owner_occupied: 48}
     expect: {Fannie: ["established", "clear"], Freddie: ["established", "no flags"]}
     triggers: {Fannie: ["fannie-single-entity-21-plus"], Freddie: []}
+
+  # Group 3
+  - name: "Calendar-year 2026 budget"
+    answers: {budget_period: "calendar year", budget_year: 2026}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-budget-calendar-year"], Freddie: ["both-budget-calendar-year"]}
+  - name: "2025 budget"
+    answers: {budget_period: "calendar year", budget_year: 2025}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-budget-calendar-year", "both-budget-expired"], Freddie: ["both-budget-calendar-year", "both-budget-expired"]}
+  - name: "2027 budget"
+    answers: {budget_period: "calendar year", budget_year: 2027}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-budget-calendar-year", "both-budget-not-started"], Freddie: ["both-budget-calendar-year", "both-budget-not-started"]}
+  - name: "Fiscal year ended yesterday"
+    answers: {budget_end: "2026-12-21"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-budget-expired"], Freddie: ["both-budget-expired"]}
+  - name: "Fiscal year ends today"
+    answers: {budget_end: "2026-12-22"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Budget period not stated"
+    answers: {budget_period: "not stated"}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: ["both-budget-no-period"], Freddie: ["both-budget-no-period"]}
+  - name: "Draft budget with no expenses"
+    answers: {budget_shows_both: "no", budget_adopted: "proposed or draft"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-budget-incomplete", "both-budget-proposed"], Freddie: ["both-budget-incomplete", "both-budget-proposed"]}
+  - name: "12% reserves, application before January 4, 2027"
+    answers: {budget_reserves: 28800, study_recommended: 28800, study_highest_recommended: 28800, study_baseline: "no", application_date: "2026-12-20"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: ["freddie-reserves-change-coming"]}
+  - name: "12% reserves, application on January 4, 2027, good study"
+    answers: {budget_reserves: 28800, study_recommended: 28800, study_highest_recommended: 28800, study_baseline: "no", application_date: "2027-01-04"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: [], Freddie: ["freddie-reserves-15-alternative"]}
+  - name: "12% reserves, application on January 4, 2027, study asks for more later"
+    answers: {budget_reserves: 28800, study_recommended: 28800, study_highest_recommended: 40000, study_baseline: "no", application_date: "2027-01-04"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: [], Freddie: ["freddie-reserves-15-low"]}
+  - name: "12% reserves, application date not known"
+    answers: {budget_reserves: 28800, study_recommended: 28800, study_highest_recommended: 28800, study_baseline: "no", application_date: null}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Exactly 10% reserves"
+    answers: {budget_reserves: 24000, study_recommended: 24000, study_highest_recommended: 24000, study_baseline: "no", application_date: "2026-12-20"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: ["freddie-reserves-change-coming"]}
+  - name: "8% reserves, no study"
+    answers: {budget_reserves: 19200, reserve_study: "no", application_date: "2026-12-20"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["fannie-reserves-10-low"], Freddie: ["freddie-reserves-10-low"]}
+  - name: "8% reserves, good study"
+    answers: {budget_reserves: 19200, study_recommended: 19200, study_highest_recommended: 19200, study_baseline: "no", application_date: "2026-12-20"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["fannie-reserves-10-alternative"], Freddie: ["freddie-reserves-10-alternative"]}
+  - name: "8% reserves, baseline funding study"
+    answers: {budget_reserves: 19200, study_recommended: 19200, study_highest_recommended: 19200, study_baseline: "yes", application_date: "2026-12-20"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["fannie-reserves-10-low"], Freddie: ["freddie-reserves-10-low"]}
+  - name: "8% reserves, study not known"
+    answers: {budget_reserves: 19200, reserve_study: null, study_date: null, study_covers_budget_year: null, study_recommended: null, study_highest_recommended: null, study_baseline: null, application_date: "2026-12-20"}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Reserve amount not known"
+    answers: {budget_reserves: null, study_highest_recommended: null, study_baseline: null, application_date: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Study is 3 years and 1 day old, reserves are fine"
+    answers: {study_date: "2023-12-21"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-study-old"], Freddie: ["both-study-old"]}
+  - name: "Study is exactly 3 years old"
+    answers: {study_date: "2023-12-22"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Study date not known"
+    answers: {study_date: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Budget is below the study's recommendation"
+    answers: {study_recommended: 50000}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-study-shortfall"], Freddie: ["both-study-shortfall"]}
+  - name: "Study skips the budget year"
+    answers: {study_covers_budget_year: "no"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-study-no-budget-year"], Freddie: ["both-study-no-budget-year"]}
+  - name: "No money for deductibles"
+    answers: {budget_funds_deductibles: "no"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: [], Freddie: ["freddie-deductible-funding"]}
+  - name: "11% business income"
+    answers: {hoa_other_income: "yes", budget_total_income: 300000, income_business: 33000, income_amenities_units: 0, income_parking: 0}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["fannie-business-income"], Freddie: []}
+  - name: "12% from owner-only amenities"
+    answers: {hoa_other_income: "yes", budget_total_income: 300000, income_business: 0, income_amenities_units: 36000, income_parking: 0}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "16% from owner-only amenities"
+    answers: {hoa_other_income: "yes", budget_total_income: 300000, income_business: 0, income_amenities_units: 48000, income_parking: 0}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["fannie-amenity-unit-income"], Freddie: []}
+  - name: "11% commercial parking income"
+    answers: {hoa_other_income: "yes", budget_total_income: 300000, income_business: 0, income_amenities_units: 0, income_parking: 33000}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: [], Freddie: ["freddie-parking-income"]}
+  - name: "HOA loan"
+    answers: {hoa_loan: "yes"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-hoa-loan"], Freddie: ["both-hoa-loan"]}
+  - name: "One special assessment, all details known"
+    answers: {special_assessments: "yes", budget_special_assessment: "yes", special_assessment_list: [{}]}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-special-assessment-details"], Freddie: ["both-special-assessment-details"]}
+  - name: "Special assessment with no payoff date"
+    answers: {special_assessments: "yes", budget_special_assessment: "yes", special_assessment_list: [{sa_end_date: null}]}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: ["both-special-assessment-details"], Freddie: ["both-special-assessment-details"]}
+  - name: "Two special assessments, the second has 16% late"
+    answers: {special_assessments: "yes", budget_special_assessment: "yes", special_assessment_list: [{}, {sa_units_late_60: 16}]}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-special-assessment-details", "both-special-assessment-details", "both-special-assessment-late"], Freddie: ["both-special-assessment-details", "both-special-assessment-details", "both-special-assessment-late"]}
+  - name: "Special assessment balance due at closing"
+    answers: {special_assessments: "yes", budget_special_assessment: "yes", special_assessment_list: [{sa_balance_at_closing: "yes", sa_closing_amount: 1200}]}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-special-assessment-details", "both-special-assessment-closing"], Freddie: ["both-special-assessment-details", "both-special-assessment-closing"]}
+  - name: "Only the budget shows a special assessment"
+    answers: {budget_special_assessment: "yes"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["both-special-assessment-mismatch"], Freddie: ["both-special-assessment-mismatch"]}
+  - name: "New project, 8% reserves, buyers pay into a working capital fund"
+    answers: {owners_control_hoa: "no", budget_reserves: 19200, reserve_study: "no", application_date: "2026-12-20", working_capital_fund: "yes"}
+    expect: {Fannie: ["new", "clear"], Freddie: ["new", "potential"]}
+    triggers: {Fannie: ["fannie-reserves-10-low"], Freddie: ["freddie-reserves-10-alternative"]}
