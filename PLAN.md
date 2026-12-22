@@ -504,7 +504,7 @@ These are the candidate insurance rules. Each is checked by the project owner be
 | General liability of $1M or more per occurrence, with separation of insureds | B7-4-01 | Red flag | GL certificate (insurance provider) |
 | Fidelity/crime, if 21+ units: 3 months of total assessments if financial controls are in place, otherwise the maximum funds held. Must cover the management agent. The state statute is accepted instead | B7-4-02 | Red flag | Fidelity certificate; management company's controls (insurance provider / management company) |
 
-Waived projects do not need general liability or fidelity insurance. Fidelity is also not needed at 20 units or fewer.
+Waived projects still get the property and flood checks, but do not need general liability or fidelity insurance. Fidelity is also not needed at 20 units or fewer.
 Unit owner HO-6 rules (B7-3-04) are about the borrower, not the project. They appear only as a "Typically requested" note.
 
 ### Freddie Mac insurance rules (Chapter 4703)
@@ -515,7 +515,7 @@ Most of Freddie's rules match Fannie's. These are the differences:
 |---|---|---|
 | AM Best minimum | **B** | **B+** |
 | Non-admitted insurer | not addressed | Allowed if AM Best A or S&P AA- |
-| State insurance pool (FAIR plan, citizens-type) | not listed | **Acceptable** (4703.1(c)) |
+| State insurance pool (FAIR plan, citizens-type) | Only if no other coverage can be obtained (B7-3-01) | **Acceptable** (4703.1(c)) |
 | Required perils | Lists 15 perils (Broad form), including water damage and sinkhole | "Special coverage form or equivalent". Localized perils such as sinkhole, mine subsidence or landslide are needed only if known (4703.4) |
 | Building ordinance or law | Not required if unobtainable | Not required if unobtainable **or if the building is legally conforming** |
 | Equipment breakdown | Required if central heating or cooling | Same, but only "if available in the market" |
@@ -560,7 +560,7 @@ Freddie also requires the HOA budget to fund insurance deductibles (5701.5).
 Both agencies use these same exemptions (Fannie B7-4-02, Freddie 4703.6).
 
 **Required amount:**
-- With financial controls: **3 months of assessments** = annual assessment income ÷ 12 × 3.
+- With financial controls: **3 months of assessments** = annual assessment income ÷ 12 × 3. For Freddie Mac, the project documents must also require the control.
 - Without controls: **the most funds held at any one time**. If that figure isn't known: Needs more information. The lender may ask for the latest operating and reserve account statements (from the management company).
 
 The tool shows its working: "Annual assessments $240,000 ÷ 12 × 3 = $60,000 required. Policy shows $50,000. Short by $10,000."
@@ -618,7 +618,7 @@ The results page has an **Information used** section, grouped by document: Quest
 |---|---|
 | Fannie Mae Selling Guide, B4-2, B7-3 and B7-4 | Published November 4, 2026 |
 | Freddie Mac Guide, Chapters 5701–5704 | As of November 2, 2026 |
-| Freddie Mac Guide, Chapter 4703 | Read online December 8, 2026 |
+| Freddie Mac Guide, Chapter 4703 | Read online December 22, 2026 |
 | Form 1076 / Form 476 | March 2016, with the December 2021 addendum |
 
 ## How it will be built

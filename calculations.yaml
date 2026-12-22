@@ -28,3 +28,16 @@
 - id: "study_shortfall"
   label: "Study recommends minus budget"
   formula: "study_recommended - budget_reserves"
+
+- id: "deductible_percent"
+  label: "Largest deductible as a share of coverage"
+  formula: "largest_deductible / master_coverage * 100"
+
+# The NFIP sells up to $250,000 of building coverage per unit. Check this figure when the program changes.
+- id: "flood_required"
+  label: "Flood coverage needed: 80% of the cost to rebuild, or $250,000 per unit, whichever is less"
+  formula: "min(flood_building_cost * 0.8, flood_building_units * 250000)"
+
+- id: "three_months_dues"
+  label: "Three months of HOA dues"
+  formula: "budget_dues_income / 12 * 3"

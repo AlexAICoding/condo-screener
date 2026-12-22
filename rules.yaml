@@ -708,3 +708,722 @@
     - "Confirmation of any current or planned special assessments"
   request_from: ["HOA", "Management company"]
   owner_checked: "no"
+
+# ---------- Group 4: insurance ----------
+# Property and flood checks run on every project. Liability and fidelity checks don't run when the review may be waived.
+# Freddie Mac's Chapter 4703 was read online on December 22, 2026. Sections with no date shown there are left blank.
+
+- id: "both-master-expired"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["master_policy_end"]
+  flag_when: "master_policy_end < today"
+  flag_level: "potential"
+  explanation: "The master policy has expired."
+  lender_may_request:
+    - "Renewal declarations page"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-master-expiring"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["master_policy_end"]
+  limit: 30
+  flag_when: "master_policy_end >= today and master_policy_end <= days_from_now(limit)"
+  flag_level: "potential"
+  explanation: "The master policy ends within 30 days."
+  lender_may_request:
+    - "Renewal declarations page"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-master-not-started"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Common lender practice"
+  effective_date: ""
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["master_policy_start"]
+  flag_when: "master_policy_start > today"
+  flag_level: "needs_info"
+  explanation: "The master policy isn't in effect yet."
+  lender_may_request:
+    - "The policy in effect now"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "fannie-insurer-rating"
+  agency: "Fannie"
+  topic: "Master policy"
+  guide_section: "B7-3-01"
+  effective_date: "2022-12-14"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["insurer_type", "insurer_rating"]
+  flag_when: "insurer_rating == 'lower or not rated'"
+  flag_level: "clear"
+  explanation: "The insurer doesn't appear to meet a minimum rating. Certain reinsurance may make up for this."
+  lender_may_request:
+    - "The insurer's name and current rating"
+    - "Reinsurance endorsement, if there is one"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "fannie-state-plan"
+  agency: "Fannie"
+  topic: "Master policy"
+  guide_section: "B7-3-01"
+  effective_date: "2022-12-14"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["insurer_type"]
+  flag_when: "insurer_type == 'state plan'"
+  flag_level: "potential"
+  explanation: "The policy is from a state insurance plan. Fannie Mae accepts these only when no other coverage can be obtained."
+  lender_may_request:
+    - "Proof that no other coverage could be obtained"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "freddie-insurer-rating"
+  agency: "Freddie"
+  topic: "Master policy"
+  guide_section: "4703.1(c)"
+  effective_date: ""
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["insurer_type", "insurer_rating", "non_admitted_rating"]
+  flag_when: "(insurer_type == 'standard insurer' and (insurer_rating == 'AM Best B only' or insurer_rating == 'lower or not rated')) or non_admitted_rating == 'no'"
+  flag_level: "clear"
+  explanation: "The insurer doesn't appear to meet a minimum rating. Certain reinsurance may make up for this."
+  lender_may_request:
+    - "The insurer's name and current rating"
+    - "Reinsurance endorsement, if there is one"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "fannie-named-insured"
+  agency: "Fannie"
+  topic: "Master policy"
+  guide_section: "B7-3-08"
+  effective_date: "2022-12-14"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["hoa_named_insured"]
+  flag_when: "hoa_named_insured == 'no'"
+  flag_level: "potential"
+  explanation: "The HOA doesn't appear to be the named insured on the master policy."
+  lender_may_request:
+    - "Policy declarations page"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-common-areas-only-detached"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Fannie B7-3-03; Freddie 4703.2(b)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["master_common_only", "unit_styles"]
+  flag_when: "master_common_only == 'yes' and unit_styles == 'all detached'"
+  flag_level: "note"
+  explanation: "A policy covering only common areas may be evidence of a solely detached condominium. The lender may require an HO-3 policy on the unit."
+  lender_may_request:
+    - "HO-3 policy for the unit"
+  request_from: ["Borrower's insurance agent"]
+  owner_checked: "no"
+
+- id: "both-common-areas-only"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Fannie B7-3-03; Freddie 4703.2(b)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["master_common_only", "unit_styles"]
+  flag_when: "master_common_only == 'yes' and (unit_styles == 'all attached' or unit_styles == 'mix')"
+  flag_level: "potential"
+  explanation: "The HOA doesn't appear to insure the residential buildings. An HO-3 may be required, if the HOA's legal documents require owners to insure their own buildings."
+  lender_may_request:
+    - "Declaration or CC&Rs"
+    - "HO-3 policy for the unit"
+  request_from: ["HOA", "Management company", "Borrower's insurance agent"]
+  owner_checked: "no"
+
+- id: "both-coverage-too-low"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Fannie B7-3-03; Freddie 4703.2(b)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["replacement_proof", "master_coverage", "replacement_cost"]
+  flag_when: "replacement_proof == 'replacement cost estimate' and master_coverage < replacement_cost"
+  show_math: ["master_coverage", "replacement_cost"]
+  flag_level: "clear"
+  explanation: "The coverage appears to be less than the cost to rebuild."
+  lender_may_request:
+    - "Replacement cost estimate, or a statement from the insurer"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-coverage-no-proof"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Fannie B7-3-03; Freddie 4703.2(b)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["replacement_proof"]
+  flag_when: "replacement_proof == 'nothing'"
+  flag_level: "potential"
+  explanation: "Nothing shows that the coverage is enough to rebuild."
+  lender_may_request:
+    - "Replacement cost estimate, or a statement from the insurer"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-not-replacement-cost"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Fannie B7-3-03; Freddie 4703.2(b)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["pays_replacement_cost"]
+  flag_when: "pays_replacement_cost == 'no'"
+  flag_level: "clear"
+  explanation: "The policy doesn't appear to pay replacement cost. Only roofs and some property may be on actual cash value."
+  lender_may_request:
+    - "Full policy, showing how losses are paid"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "freddie-special-form"
+  agency: "Freddie"
+  topic: "Master policy"
+  guide_section: "4703.2(b)(i)(C)"
+  effective_date: ""
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["special_form"]
+  flag_when: "special_form == 'no'"
+  flag_level: "clear"
+  explanation: "The policy doesn't appear to be on a special form or its equivalent."
+  lender_may_request:
+    - "Policy form pages"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "fannie-perils"
+  agency: "Fannie"
+  topic: "Master policy"
+  guide_section: "B7-3-03"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["perils_limited", "perils_covered_elsewhere"]
+  flag_when: "perils_limited == 'yes' and perils_covered_elsewhere == 'no'"
+  flag_level: "clear"
+  explanation: "A required cause of damage appears to be excluded or limited, with no separate policy covering it."
+  lender_may_request:
+    - "Policy exclusions page"
+    - "Separate policy for what is excluded or limited"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "freddie-perils"
+  agency: "Freddie"
+  topic: "Master policy"
+  guide_section: "4703.2(b)(i)(C) and 4703.4"
+  effective_date: ""
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["perils_limited", "perils_covered_elsewhere"]
+  flag_when: "perils_limited == 'yes' and perils_covered_elsewhere == 'no'"
+  flag_level: "potential"
+  explanation: "A cause of damage appears to be excluded or limited, with no separate policy covering it. The lender decides whether the policy still meets the special form requirement."
+  lender_may_request:
+    - "Policy exclusions page"
+    - "Separate policy for what is excluded or limited"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-sub-limits"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Fannie B7-3-03; Freddie 4703.2(b)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["sub_limits"]
+  flag_when: "sub_limits == 'yes'"
+  flag_level: "potential"
+  explanation: "Sub-limits may mean the coverage is less than the cost to rebuild, or that a required cause of damage is limited."
+  lender_may_request:
+    - "Sub-limit schedule"
+    - "Replacement cost estimate"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-deductible-too-high"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Fannie B7-3-03; Freddie 4703.2(b)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["largest_deductible", "master_coverage", "unit_deductible", "deductible_buy_back"]
+  flag_when: "(deductible_percent > 5 or unit_deductible > 50000) and deductible_buy_back == 'no'"
+  show_math: ["largest_deductible / master_coverage", "unit_deductible"]
+  flag_level: "clear"
+  explanation: "A deductible appears to be over the limit of 5% of the coverage per occurrence, or $50,000 per unit."
+  lender_may_request:
+    - "Deductible schedule"
+    - "Deductible buy-back policy, if there is one"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-deductible-buy-back"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Fannie B7-3-03; Freddie 4703.2(b)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["largest_deductible", "master_coverage", "unit_deductible", "deductible_buy_back"]
+  flag_when: "(deductible_percent > 5 or unit_deductible > 50000) and deductible_buy_back == 'yes'"
+  show_math: ["largest_deductible / master_coverage", "unit_deductible"]
+  flag_level: "potential"
+  explanation: "A deductible is over the limit, but the HOA has a buy-back policy. The lender must review it."
+  lender_may_request:
+    - "Deductible buy-back policy"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-unit-deductible"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Fannie B7-3-03 and B7-3-04; Freddie 4703.2(c)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["unit_deductible"]
+  flag_when: "unit_deductible > 0"
+  show_math: ["unit_deductible"]
+  flag_level: "potential"
+  explanation: "The policy has a per-unit deductible. The borrower will need an HO-6 policy that covers it."
+  lender_may_request:
+    - "HO-6 policy that covers the per-unit deductible"
+  request_from: ["Borrower's insurance agent"]
+  owner_checked: "no"
+
+- id: "fannie-ordinance-law"
+  agency: "Fannie"
+  topic: "Master policy"
+  guide_section: "B7-3-03"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["ordinance_law", "ordinance_law_reason"]
+  flag_when: "ordinance_law_reason == 'buildings are legally conforming' or ordinance_law_reason == 'another reason'"
+  flag_level: "potential"
+  explanation: "Building ordinance or law coverage A, B and C appears to be missing. Fannie Mae requires it unless it can't be obtained."
+  lender_may_request:
+    - "Ordinance or law endorsement"
+    - "Insurer's letter, if it can't be obtained"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "freddie-ordinance-law"
+  agency: "Freddie"
+  topic: "Master policy"
+  guide_section: "4703.2(b)(i)(D)"
+  effective_date: ""
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["ordinance_law", "ordinance_law_reason"]
+  flag_when: "ordinance_law_reason == 'another reason'"
+  flag_level: "potential"
+  explanation: "Building ordinance or law coverage A, B and C appears to be missing. Freddie Mac requires it unless it isn't available or the buildings are legally conforming."
+  lender_may_request:
+    - "Ordinance or law endorsement"
+    - "Insurer's letter, if it can't be obtained"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "fannie-equipment-breakdown"
+  agency: "Fannie"
+  topic: "Master policy"
+  guide_section: "B7-3-03"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["central_hvac", "equipment_breakdown"]
+  flag_when: "equipment_breakdown == 'none' or equipment_breakdown == 'too low'"
+  flag_level: "clear"
+  explanation: "Equipment breakdown coverage appears to be missing or too low for a building with central heating or cooling."
+  lender_may_request:
+    - "Equipment breakdown endorsement"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "freddie-equipment-breakdown-low"
+  agency: "Freddie"
+  topic: "Master policy"
+  guide_section: "4703.2(b)(i)(D)"
+  effective_date: ""
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["central_hvac", "equipment_breakdown"]
+  flag_when: "equipment_breakdown == 'too low'"
+  flag_level: "clear"
+  explanation: "Equipment breakdown coverage appears to be too low for a building with central heating or cooling."
+  lender_may_request:
+    - "Equipment breakdown endorsement"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "freddie-equipment-breakdown-none"
+  agency: "Freddie"
+  topic: "Master policy"
+  guide_section: "4703.2(b)(i)(D)"
+  effective_date: ""
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["central_hvac", "equipment_breakdown"]
+  flag_when: "equipment_breakdown == 'none'"
+  flag_level: "potential"
+  explanation: "There appears to be no equipment breakdown coverage. Freddie Mac requires it for central heating and cooling if it can be bought."
+  lender_may_request:
+    - "Equipment breakdown endorsement"
+    - "Insurer's letter, if it isn't available"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-condo-form"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Fannie B7-3-03; Freddie 4703.2(b)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["condo_association_form"]
+  flag_when: "condo_association_form == 'no'"
+  flag_level: "potential"
+  explanation: "The policy doesn't appear to be on a condominium association form with the required wording."
+  lender_may_request:
+    - "Policy form or endorsement"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-shared-policy"
+  agency: "Both"
+  topic: "Master policy"
+  guide_section: "Fannie B7-3-03; Freddie 4703.2(b)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["shared_policy"]
+  flag_when: "shared_policy == 'yes'"
+  flag_level: "potential"
+  explanation: "The policy also insures unrelated associations. The lender must review how it protects this project."
+  lender_may_request:
+    - "Full policy"
+    - "Schedule of limits and deductibles for each association"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "fannie-shared-no-limit"
+  agency: "Fannie"
+  topic: "Master policy"
+  guide_section: "B7-3-03"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["shared_policy", "shared_own_limit"]
+  flag_when: "shared_own_limit == 'no'"
+  flag_level: "clear"
+  explanation: "The project doesn't appear to have its own coverage limit on the shared policy."
+  lender_may_request:
+    - "Full policy"
+    - "Schedule of limits and deductibles for each association"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "freddie-shared-terms"
+  agency: "Freddie"
+  topic: "Master policy"
+  guide_section: "4703.2(b)(i)(F)"
+  effective_date: ""
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["shared_policy", "shared_own_limit", "shared_own_deductible", "shared_each_named"]
+  flag_when: "shared_own_limit == 'no' or shared_own_deductible == 'no' or shared_each_named == 'no'"
+  flag_level: "clear"
+  explanation: "On a shared policy, the project appears to be missing its own limit, its own deductible, or its name as an insured."
+  lender_may_request:
+    - "Full policy"
+    - "Schedule of limits and deductibles for each association"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-flood-community"
+  agency: "Both"
+  topic: "Flood"
+  guide_section: "Fannie B7-3-06; Freddie 4703.3"
+  effective_date: "2024-02-07"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["flood_zone", "nfip_community"]
+  flag_when: "nfip_community == 'no'"
+  flag_level: "clear"
+  explanation: "The building appears to be in a flood zone, in a community outside the National Flood Insurance Program."
+  lender_may_request:
+    - "Flood certificate"
+  request_from: ["Lender"]
+  owner_checked: "no"
+
+- id: "both-flood-no-policy"
+  agency: "Both"
+  topic: "Flood"
+  guide_section: "Fannie B7-3-06; Freddie 4703.3"
+  effective_date: "2024-02-07"
+  applies_when:
+    condition: "total_units > 4 and (unit_styles == 'all attached' or subject_unit_detached == 'no')"
+  runs_if_waived: "yes"
+  questions: ["flood_zone", "flood_policy", "total_units", "unit_styles", "subject_unit_detached"]
+  flag_when: "flood_policy == 'no'"
+  flag_level: "clear"
+  explanation: "The building appears to be in a flood zone, and the HOA has no flood policy."
+  lender_may_request:
+    - "Flood policy declarations page"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-flood-no-policy-small"
+  agency: "Both"
+  topic: "Flood"
+  guide_section: "Fannie B7-3-06; Freddie 4703.3"
+  effective_date: "2024-02-07"
+  applies_when:
+    condition: "total_units <= 4 or unit_styles == 'all detached' or subject_unit_detached == 'yes'"
+  runs_if_waived: "yes"
+  questions: ["flood_zone", "flood_policy", "total_units", "unit_styles", "subject_unit_detached"]
+  flag_when: "flood_policy == 'no'"
+  flag_level: "potential"
+  explanation: "The HOA has no flood policy. For a detached unit or a 2 to 4 unit project, the unit owner's own flood policy may be used."
+  lender_may_request:
+    - "Flood policy for the unit"
+  request_from: ["Borrower's insurance agent"]
+  owner_checked: "no"
+
+- id: "both-flood-too-low"
+  agency: "Both"
+  topic: "Flood"
+  guide_section: "Fannie B7-3-06; Freddie 4703.3"
+  effective_date: "2024-02-07"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["flood_zone", "flood_policy", "flood_coverage", "flood_building_cost", "flood_building_units"]
+  flag_when: "flood_coverage < flood_required"
+  show_math: ["flood_coverage", "flood_required"]
+  flag_level: "clear"
+  explanation: "The flood coverage appears to be too low. It should be 80% of the cost to rebuild, or the NFIP maximum per unit, whichever is less."
+  lender_may_request:
+    - "Flood policy declarations page"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-flood-contents"
+  agency: "Both"
+  topic: "Flood"
+  guide_section: "Fannie B7-3-06; Freddie 4703.3"
+  effective_date: "2024-02-07"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["flood_zone", "flood_policy", "flood_contents"]
+  flag_when: "flood_contents == 'no'"
+  flag_level: "clear"
+  explanation: "The flood policy doesn't appear to cover the contents the HOA owns."
+  lender_may_request:
+    - "Flood policy declarations page"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-flood-deductible"
+  agency: "Both"
+  topic: "Flood"
+  guide_section: "Fannie B7-3-06; Freddie 4703.3"
+  effective_date: "2024-02-07"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["flood_zone", "flood_policy", "flood_deductible"]
+  limit: 25000
+  flag_when: "flood_deductible > limit"
+  show_math: ["flood_deductible"]
+  flag_level: "potential"
+  explanation: "The flood deductible may be over the NFIP maximum for condo buildings."
+  lender_may_request:
+    - "Flood policy declarations page"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "freddie-flood-unmapped"
+  agency: "Freddie"
+  topic: "Flood"
+  guide_section: "4703.3(a)(v)"
+  effective_date: ""
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["flood_zone"]
+  flag_when: "flood_zone == 'area not mapped'"
+  flag_level: "note"
+  explanation: "The area has no flood map. Freddie Mac still requires flood insurance if the lender knows of a flood risk."
+  lender_may_request:
+    - "Flood certificate"
+  request_from: ["Lender"]
+  owner_checked: "no"
+
+- id: "both-liability-low"
+  agency: "Both"
+  topic: "Liability"
+  guide_section: "Fannie B7-4-01; Freddie 4703.5"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["liability_limit"]
+  limit: 1000000
+  flag_when: "liability_limit < limit"
+  show_math: ["liability_limit"]
+  flag_level: "clear"
+  explanation: "The HOA's general liability coverage appears to be under $1 million per occurrence."
+  lender_may_request:
+    - "General liability certificate"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-liability-separation"
+  agency: "Both"
+  topic: "Liability"
+  guide_section: "Fannie B7-4-01; Freddie 4703.5"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["liability_limit", "liability_separation"]
+  flag_when: "liability_separation == 'no'"
+  flag_level: "clear"
+  explanation: "The liability policy doesn't appear to include separation of insureds."
+  lender_may_request:
+    - "Separation of insureds or severability endorsement"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "freddie-liability-occurrence"
+  agency: "Freddie"
+  topic: "Liability"
+  guide_section: "4703.5(b)"
+  effective_date: "2026-08-03"
+  applies_when: {}
+  questions: ["liability_limit", "liability_occurrence"]
+  flag_when: "liability_occurrence == 'no'"
+  flag_level: "clear"
+  explanation: "The liability policy doesn't appear to pay on an occurrence basis."
+  lender_may_request:
+    - "General liability certificate"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "both-liability-areas"
+  agency: "Both"
+  topic: "Liability"
+  guide_section: "Fannie B7-4-01; Freddie 4703.5"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["liability_limit", "liability_areas"]
+  flag_when: "liability_areas == 'no'"
+  flag_level: "potential"
+  explanation: "The liability policy may not cover every area it should. Freddie Mac also requires public ways to be covered."
+  lender_may_request:
+    - "Full liability policy"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "fannie-fidelity-low"
+  agency: "Fannie"
+  topic: "Fidelity"
+  guide_section: "B7-4-02"
+  effective_date: "2026-08-05"
+  applies_when:
+    min_units: 21
+  questions: ["total_units", "fidelity_amount", "financial_controls", "budget_dues_income", "most_funds_held"]
+  flag_when: "(financial_controls == 'yes' and fidelity_amount < three_months_dues and three_months_dues > 5000) or (financial_controls == 'no' and fidelity_amount < most_funds_held and most_funds_held > 5000)"
+  show_math: ["fidelity_amount", "three_months_dues", "most_funds_held"]
+  flag_level: "clear"
+  explanation: "The fidelity coverage appears to be too low. With a financial control, it should be three months of dues. Without one, it should be the most money held at one time. The lender may accept a state's own fidelity insurance requirement instead."
+  lender_may_request:
+    - "Fidelity or crime certificate with enough coverage"
+    - "Proof of the financial controls"
+    - "Latest operating and reserve account statements"
+  request_from: ["Insurance provider", "Management company", "HOA"]
+  owner_checked: "no"
+
+- id: "freddie-fidelity-low"
+  agency: "Freddie"
+  topic: "Fidelity"
+  guide_section: "4703.6"
+  effective_date: "2026-08-03"
+  applies_when:
+    min_units: 21
+  questions: ["total_units", "fidelity_amount", "financial_controls", "controls_in_documents", "budget_dues_income", "most_funds_held"]
+  flag_when: "(financial_controls == 'yes' and controls_in_documents == 'yes' and fidelity_amount < three_months_dues and three_months_dues > 5000) or ((financial_controls == 'no' or controls_in_documents == 'no') and fidelity_amount < most_funds_held and most_funds_held > 5000)"
+  show_math: ["fidelity_amount", "three_months_dues", "most_funds_held"]
+  flag_level: "clear"
+  explanation: "The fidelity coverage appears to be too low. If the project documents require a financial control, it should be three months of dues. Otherwise, it should be the most money held at one time. The lender may accept a state's own fidelity insurance requirement instead."
+  lender_may_request:
+    - "Fidelity or crime certificate with enough coverage"
+    - "Proof of the financial controls"
+    - "Latest operating and reserve account statements"
+  request_from: ["Insurance provider", "Management company", "HOA"]
+  owner_checked: "no"
+
+- id: "fannie-fidelity-manager"
+  agency: "Fannie"
+  topic: "Fidelity"
+  guide_section: "B7-4-02"
+  effective_date: "2026-08-05"
+  applies_when:
+    min_units: 21
+  questions: ["total_units", "management_company", "manager_on_hoa_policy"]
+  flag_when: "manager_on_hoa_policy == 'no'"
+  flag_level: "clear"
+  explanation: "The HOA's fidelity policy doesn't appear to cover the management company. Its own policy isn't enough for Fannie Mae."
+  lender_may_request:
+    - "HOA fidelity policy that covers the management company"
+  request_from: ["Insurance provider"]
+  owner_checked: "no"
+
+- id: "freddie-fidelity-manager"
+  agency: "Freddie"
+  topic: "Fidelity"
+  guide_section: "4703.6"
+  effective_date: "2026-08-03"
+  applies_when:
+    min_units: 21
+  questions: ["total_units", "management_company", "manager_on_hoa_policy", "manager_own_policy"]
+  flag_when: "manager_on_hoa_policy == 'no' and manager_own_policy == 'no'"
+  flag_level: "clear"
+  explanation: "The management company doesn't appear to have fidelity coverage, under the HOA's policy or its own."
+  lender_may_request:
+    - "Fidelity certificate that covers the management company"
+  request_from: ["Management company", "Insurance provider"]
+  owner_checked: "no"

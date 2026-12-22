@@ -41,6 +41,35 @@ usual_answers:
   study_covers_budget_year: "yes"
   study_recommended: 36000
   budget_special_assessment: "no"
+  master_policy_start: "2026-06-01"
+  master_policy_end: "2027-06-01"
+  insurer_type: "standard insurer"
+  insurer_rating: "good rating"
+  hoa_named_insured: "yes"
+  master_common_only: "no"
+  replacement_proof: "GRC or ERC"
+  master_coverage: 20000000
+  pays_replacement_cost: "yes"
+  special_form: "yes"
+  perils_limited: "no"
+  sub_limits: "no"
+  largest_deductible: 25000
+  unit_deductible: 0
+  ordinance_law: "yes"
+  central_hvac: "no"
+  condo_association_form: "yes"
+  shared_policy: "no"
+  flood_zone: "no"
+  liability_limit: 1000000
+  liability_separation: "yes"
+  liability_occurrence: "yes"
+  liability_areas: "yes"
+  fidelity_amount: 60000
+  financial_controls: "yes"
+  controls_in_documents: "yes"
+  management_company: "yes"
+  manager_on_hoa_policy: "yes"
+  manager_own_policy: "no"
 
 # One made-up special assessment with every detail filled in.
 usual_special_assessment:
@@ -342,3 +371,161 @@ projects:
     answers: {owners_control_hoa: "no", budget_reserves: 19200, reserve_study: "no", application_date: "2026-12-20", working_capital_fund: "yes"}
     expect: {Fannie: ["new", "clear"], Freddie: ["new", "potential"]}
     triggers: {Fannie: ["fannie-reserves-10-low"], Freddie: ["freddie-reserves-10-alternative"]}
+
+  # Group 4
+  - name: "Master policy ended yesterday"
+    answers: {master_policy_end: "2026-12-21"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-master-expired"], Freddie: ["both-master-expired"]}
+  - name: "Master policy ends in 30 days"
+    answers: {master_policy_end: "2027-01-21"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-master-expiring"], Freddie: ["both-master-expiring"]}
+  - name: "Master policy ends in 31 days"
+    answers: {master_policy_end: "2027-01-22"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Master policy not started"
+    answers: {master_policy_start: "2027-01-01"}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: ["both-master-not-started"], Freddie: ["both-master-not-started"]}
+  - name: "Policy end date not known"
+    answers: {master_policy_end: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Insurer rated AM Best B only"
+    answers: {insurer_rating: "AM Best B only"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: [], Freddie: ["freddie-insurer-rating"]}
+  - name: "Unrated insurer"
+    answers: {insurer_rating: "lower or not rated"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["fannie-insurer-rating"], Freddie: ["freddie-insurer-rating"]}
+  - name: "State plan"
+    answers: {insurer_type: "state plan"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["fannie-state-plan"], Freddie: []}
+  - name: "Non-admitted insurer rated A-"
+    answers: {insurer_type: "non-admitted insurer", non_admitted_rating: "no"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: [], Freddie: ["freddie-insurer-rating"]}
+  - name: "Common areas only, all detached"
+    answers: {master_common_only: "yes", unit_styles: "all detached"}
+    expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
+    triggers: {Fannie: ["both-common-areas-only-detached"], Freddie: ["both-common-areas-only-detached"]}
+  - name: "Common areas only, attached"
+    answers: {master_common_only: "yes"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-common-areas-only"], Freddie: ["both-common-areas-only"]}
+  - name: "Coverage below the estimate"
+    answers: {replacement_proof: "replacement cost estimate", replacement_cost: 20000001}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-coverage-too-low"], Freddie: ["both-coverage-too-low"]}
+  - name: "Coverage equals the estimate"
+    answers: {replacement_proof: "replacement cost estimate", replacement_cost: 20000000}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Wind excluded, no other policy"
+    answers: {perils_limited: "yes", perils_covered_elsewhere: "no"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["fannie-perils"], Freddie: ["freddie-perils"]}
+  - name: "Not a special form"
+    answers: {special_form: "no"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: [], Freddie: ["freddie-special-form"]}
+  - name: "Deductible exactly 5%"
+    answers: {largest_deductible: 1000000}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Deductible over 5%, no buy-back"
+    answers: {largest_deductible: 1000001, deductible_buy_back: "no"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-deductible-too-high"], Freddie: ["both-deductible-too-high"]}
+  - name: "Deductible over 5%, with buy-back"
+    answers: {largest_deductible: 1500000, deductible_buy_back: "yes"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-deductible-buy-back"], Freddie: ["both-deductible-buy-back"]}
+  - name: "$50,000 per-unit deductible"
+    answers: {unit_deductible: 50000}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-unit-deductible"], Freddie: ["both-unit-deductible"]}
+  - name: "$60,000 per-unit deductible"
+    answers: {unit_deductible: 60000, deductible_buy_back: "no"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-unit-deductible", "both-deductible-too-high"], Freddie: ["both-unit-deductible", "both-deductible-too-high"]}
+  - name: "No ordinance coverage, legally conforming"
+    answers: {ordinance_law: "no", ordinance_law_reason: "buildings are legally conforming"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["fannie-ordinance-law"], Freddie: []}
+  - name: "Central heating, no breakdown coverage"
+    answers: {central_hvac: "yes", equipment_breakdown: "none"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["fannie-equipment-breakdown"], Freddie: ["freddie-equipment-breakdown-none"]}
+  - name: "Shared policy with its own limit but not its own deductible"
+    answers: {shared_policy: "yes", shared_own_limit: "yes", shared_own_deductible: "no", shared_each_named: "yes"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-shared-policy"], Freddie: ["both-shared-policy", "freddie-shared-terms"]}
+  - name: "Flood coverage equals 80% of cost"
+    answers: {flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 8000000, flood_building_cost: 10000000, flood_building_units: 50, flood_contents: "yes", flood_deductible: 10000}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Flood coverage under 80% of cost"
+    answers: {flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 7999999, flood_building_cost: 10000000, flood_building_units: 50, flood_contents: "yes", flood_deductible: 10000}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-flood-too-low"], Freddie: ["both-flood-too-low"]}
+  - name: "Flood coverage at $250,000 per unit"
+    answers: {flood_zone: "yes", nfip_community: "yes", flood_policy: "yes", flood_coverage: 5000000, flood_building_cost: 10000000, flood_building_units: 20, flood_contents: "yes", flood_deductible: 10000}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Flood zone, no policy"
+    answers: {flood_zone: "yes", nfip_community: "yes", flood_policy: "no"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-flood-no-policy"], Freddie: ["both-flood-no-policy"]}
+  - name: "4 units in a flood zone, no HOA policy"
+    answers: {total_units: 4, units_sold: 4, flood_zone: "yes", nfip_community: "yes", flood_policy: "no"}
+    expect: {Fannie: ["waived", "potential"], Freddie: ["waived", "potential"]}
+    triggers: {Fannie: ["both-flood-no-policy-small"], Freddie: ["both-flood-no-policy-small"]}
+  - name: "Community outside the NFIP"
+    answers: {flood_zone: "yes", nfip_community: "no", flood_policy: "no"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-flood-community", "both-flood-no-policy"], Freddie: ["both-flood-community", "both-flood-no-policy"]}
+  - name: "Flood area not mapped"
+    answers: {flood_zone: "area not mapped"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: ["freddie-flood-unmapped"]}
+  - name: "$500,000 liability"
+    answers: {liability_limit: 500000}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-liability-low"], Freddie: ["both-liability-low"]}
+  - name: "Claims-made liability"
+    answers: {liability_occurrence: "no"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: [], Freddie: ["freddie-liability-occurrence"]}
+  - name: "4 units, no liability or fidelity"
+    answers: {total_units: 4, units_sold: 4, liability_limit: 0}
+    expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "$50,000 fidelity, $60,000 needed"
+    answers: {fidelity_amount: 50000}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["fannie-fidelity-low"], Freddie: ["freddie-fidelity-low"]}
+  - name: "Control used, but not in the documents, $200,000 held"
+    answers: {controls_in_documents: "no", most_funds_held: 200000}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: [], Freddie: ["freddie-fidelity-low"]}
+  - name: "No controls, funds held not known"
+    answers: {financial_controls: "no", most_funds_held: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "20 units, no fidelity"
+    answers: {total_units: 20, units_sold: 20, units_owner_occupied: 15, units_second_home: 2, units_investor: 3}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Manager only has its own fidelity policy"
+    answers: {manager_on_hoa_policy: "no", manager_own_policy: "yes"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["fannie-fidelity-manager"], Freddie: []}
+  - name: "Fidelity amount not known"
+    answers: {fidelity_amount: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
