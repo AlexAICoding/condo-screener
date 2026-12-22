@@ -2,6 +2,8 @@
 
 Every guideline the tool checks is one entry in `rules.yaml`. This page shows how to write one.
 
+The project type and review waiver are worked out first, in `project-types.yaml`. Notes inside that file explain it.
+
 > The examples below are **illustrative. Verify against the current guide** before using them.
 
 ## Three tips for editing
@@ -21,12 +23,14 @@ Lines that start with `#` are notes to yourself. The tool ignores them.
   guide_section: ""
   effective_date: ""
   applies_when: {}
+  runs_if_waived: "no"
   questions: []
   flag_when: ""
   flag_level: ""
   explanation: ""
   lender_may_request: []
   request_from: []
+  owner_checked: "no"
 ```
 
 ## What each line means
@@ -39,13 +43,15 @@ Lines that start with `#` are notes to yourself. The tool ignores them.
 | `guide_section` | Where the rule comes from, such as `B4-2.1-03` |
 | `effective_date` | The date of that guide section, as `YYYY-MM-DD`. A future date puts the rule on the Watch list |
 | `applies_when` | Which projects it covers. `{}` means every project |
+| `runs_if_waived` | `yes` if the check still runs when the project review may be waived. Leave the line out for `no` |
 | `questions` | The questions it needs. If any is unanswered, the result is "Needs more information" |
 | `limit` | The number in the guide. Leave this line out if there isn't one |
-| `flag_when` | What triggers the flag |
+| `flag_when` | What triggers the flag. Put answers in 'single quotes', such as `'yes'` |
 | `flag_level` | See the next table |
 | `explanation` | The plain-English message the user sees |
 | `lender_may_request` | Documents or answers a lender may want |
-| `request_from` | `HOA`, `Management company`, `Insurance provider`, or another party such as `HOA attorney` |
+| `request_from` | `HOA`, `Management company`, `Insurance provider`, or another party such as `HOA attorney` or `Lender` |
+| `owner_checked` | `no` until the project owner has compared the rule with the current guide, then `yes` |
 
 | `flag_level` | Shown to the user as | Changes the result? |
 |---|---|---|
@@ -107,7 +113,7 @@ flag for Freddie Mac.
   effective_date: "2026-11-04"
   applies_when: {}
   questions: ["hotel_type_services"]
-  flag_when: "hotel_type_services == yes"
+  flag_when: "hotel_type_services == 'yes'"
   flag_level: "clear"
   explanation: "The project appears to offer hotel-type services. The lender must confirm it is not a condotel."
   lender_may_request:
@@ -130,7 +136,7 @@ Nobody can settle this one with a number, so it is always a potential red flag.
   effective_date: "2026-11-04"
   applies_when: {}
   questions: ["pending_litigation", "litigation_affects_safety_or_use"]
-  flag_when: "pending_litigation == yes and litigation_affects_safety_or_use == no"
+  flag_when: "pending_litigation == 'yes' and litigation_affects_safety_or_use == 'no'"
   flag_level: "potential"
   explanation: "There is pending litigation. The lender decides whether it is minor."
   lender_may_request:
@@ -153,6 +159,9 @@ Questions live in `questions.yaml`. Each is written once, and many rules can use
 ```
 
 Every question automatically gets a "Don't know" choice.
+
+Add `ask_when` to ask a question only in some cases, such as `ask_when: "unit_styles == 'mix'"`. A question that isn't
+asked doesn't count as unanswered.
 
 ## Before adding a rule
 

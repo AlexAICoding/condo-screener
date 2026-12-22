@@ -31,15 +31,16 @@ It gives **no eligibility decisions**, and never says a project is warrantable o
 
 ### Waived projects
 
-Review may be waived for projects of 10 or fewer units, or for detached units. A 5–10 unit project that is part of a
-master association or larger development does **not** qualify. Waived projects still get these basic checks, and a
+Review may be waived for projects of 10 or fewer units, or when the unit being financed is detached. In a project with
+both attached and detached units, only the detached units qualify. Attached units in a 5–10 unit project that is part of a
+master association do **not** qualify. For Fannie Mae, neither do those in a larger development. Waived projects still get these basic checks, and a
 failed check still shows as a red flag:
 
 - not a condotel, houseboat or timeshare
 - not terminating or insolvent
 - insurance (general liability and fidelity are not required)
 - priority lien (Fannie Mae)
-- no manufactured homes (Freddie Mac)
+- no manufactured homes. For both agencies, the waiver does not apply if the project contains any
 
 ### Asked early, for every project
 
@@ -592,7 +593,7 @@ The results page has an **Information used** section, grouped by document: Quest
 | Topic | Fannie Mae | Freddie Mac |
 |---|---|---|
 | Review good for | 1 year established, 180 days new | Same |
-| Priority lien for unpaid dues | Generally no more than 6 months | Confirm when writing the rules |
+| Priority lien for unpaid dues | Generally no more than 6 months | No month limit found in Chapter 5701 |
 | HOA business income | Non-incidental over 10% of budgeted income (15% for certain sources) | Commercial parking income over 10% |
 | Insurance deductibles | No budget rule noted | Budget must fund deductible amounts |
 | Terminating or insolvent projects | Red flag | Red flag |
@@ -615,8 +616,10 @@ site so documents can be read in the browser. It will be hosted on GitHub Pages.
 |---|---|
 | `rules.yaml` | Every rule, tagged Fannie, Freddie or Both. See [RULES-TEMPLATE.md](RULES-TEMPLATE.md) |
 | `questions.yaml` | Each question, written once and shared by many rules |
+| `project-types.yaml` | How the project type and review waiver are worked out for each agency |
 | `guides.yaml` | Guide version dates, the disclosure and the structural documents notice |
 | `standard-requests.yaml` | The "Typically requested" list |
+| `samples/test-projects.yaml` | Made-up projects and the results they should give |
 
 ## Build phases
 

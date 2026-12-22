@@ -1,0 +1,61 @@
+# How the tool works out the project type and the review waiver, for each agency.
+# This runs before the checks in rules.yaml.
+#
+# If any question that was asked here is unanswered, the answer is "Needs more information".
+
+- agency: "Fannie"
+  waiver:
+    guide_section: "B4-2.1-02"
+    effective_date: "2026-08-05"
+    # The review may be waived if ANY of these is true...
+    any_of:
+      - reason: "2 to 4 unit project"
+        when: "total_units >= 2 and total_units <= 4"
+      - reason: "5 to 10 unit project that is not part of a master association or larger development"
+        when: "total_units >= 5 and total_units <= 10 and larger_development == 'neither'"
+      - reason: "Detached unit"
+        when: "unit_styles == 'all detached' or subject_unit_detached == 'yes'"
+    # ...unless this is true.
+    unless:
+      - reason: "The project contains manufactured homes"
+        when: "manufactured_homes == 'yes'"
+  established:
+    guide_section: "B4-2.1-01"
+    effective_date: "2026-08-05"
+    # Established if ALL of these are true. Otherwise the project is new.
+    all_of:
+      - reason: "At least 90% sold and closed, or at least 80% with the rest held as developer rentals"
+        when: "units_sold / total_units * 100 >= 90 or (units_sold / total_units * 100 >= 80 and developer_rental_units / total_units * 100 <= 20 and (units_sold + developer_rental_units) / total_units * 100 >= 90 and developer_dues_current == 'yes' and special_assessments == 'no')"
+      - reason: "100% complete"
+        when: "project_complete == 'yes'"
+      - reason: "No more phases can be added"
+        when: "more_phases == 'no'"
+      - reason: "Unit owners control the HOA"
+        when: "owners_control_hoa == 'yes'"
+
+- agency: "Freddie"
+  waiver:
+    guide_section: "5701.7"
+    effective_date: "2026-08-03"
+    any_of:
+      - reason: "2 to 4 unit project"
+        when: "total_units >= 2 and total_units <= 4"
+      - reason: "5 to 10 unit project that is not part of a master association"
+        when: "total_units >= 5 and total_units <= 10 and (larger_development == 'neither' or larger_development == 'larger development only')"
+      - reason: "Detached unit"
+        when: "unit_styles == 'all detached' or subject_unit_detached == 'yes'"
+    unless:
+      - reason: "The project contains manufactured homes"
+        when: "manufactured_homes == 'yes'"
+  established:
+    guide_section: "5701.1"
+    effective_date: "2026-05-06"
+    all_of:
+      - reason: "At least 75% sold and closed"
+        when: "units_sold / total_units * 100 >= 75"
+      - reason: "100% complete, including master association facilities"
+        when: "project_complete == 'yes'"
+      - reason: "No more phases can be added"
+        when: "more_phases == 'no'"
+      - reason: "Unit owners control the HOA"
+        when: "owners_control_hoa == 'yes'"

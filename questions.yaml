@@ -1,0 +1,133 @@
+# Every question the tool asks. Each one is written once and shared by many rules.
+# See RULES-TEMPLATE.md for how to edit this file.
+#
+# "Don't know" is added to every question automatically.
+# ask_when: only ask if this is true. A question that isn't asked doesn't count as unanswered.
+
+# ---------- Group 1: project type and waiver ----------
+
+- id: "total_units"
+  section: "Project"
+  text: "How many units are in the whole project?"
+  help: "Count every phase, including units that haven't been sold or built yet."
+  answer_type: "number"
+  form_1076_line: "V.1"
+
+- id: "unit_styles"
+  section: "Project"
+  text: "Are the units attached or detached?"
+  help: "A detached unit shares no walls, ceilings, floors, breezeways or garages with another unit. Count semi-detached units as attached."
+  answer_type: "choice"
+  choices: ["all attached", "all detached", "mix"]
+  form_1076_line: ""
+
+- id: "subject_unit_detached"
+  section: "Project"
+  text: "Is the unit being bought or refinanced detached?"
+  help: "In a project with both kinds, the review may be waived for a detached unit but not for an attached one."
+  answer_type: "yes_no"
+  ask_when: "unit_styles == 'mix'"
+  form_1076_line: ""
+
+- id: "larger_development"
+  section: "Project"
+  text: "Is the project part of a master association or a larger development?"
+  help: "A master (or umbrella) association covers more than one project, often for shared roads or amenities."
+  answer_type: "choice"
+  choices: ["master association", "larger development only", "neither"]
+  ask_when: "total_units >= 5 and total_units <= 10"
+  form_1076_line: "I.7"
+
+- id: "units_sold"
+  section: "Project"
+  text: "How many units have been sold and closed to buyers?"
+  help: "Don't count units the developer still owns, or units that are only under contract."
+  answer_type: "number"
+  form_1076_line: "V.1"
+
+- id: "project_complete"
+  section: "Project"
+  text: "Is the whole project 100% complete?"
+  help: "Include all units, common areas and amenities, plus any facilities owned by a master association."
+  answer_type: "yes_no"
+  form_1076_line: "II.1"
+
+- id: "more_phases"
+  section: "Project"
+  text: "Can more phases, units or land still be added?"
+  help: "This is also called phasing or annexation. The declaration usually says."
+  answer_type: "yes_no"
+  form_1076_line: "II.1a"
+
+- id: "owners_control_hoa"
+  section: "Project"
+  text: "Has the developer turned control of the HOA over to the unit owners?"
+  help: ""
+  answer_type: "yes_no"
+  form_1076_line: "II.2"
+
+- id: "developer_rental_units"
+  section: "Project"
+  text: "How many units is the developer holding back as rentals?"
+  help: "Fannie Mae may still treat a project as established at 80% sold if the rest are developer rentals."
+  answer_type: "number"
+  ask_when: "units_sold / total_units * 100 >= 80 and units_sold / total_units * 100 < 90"
+  form_1076_line: "V.1"
+
+- id: "developer_dues_current"
+  section: "Project"
+  text: "Are HOA dues paid up to date on the developer's units?"
+  help: ""
+  answer_type: "yes_no"
+  ask_when: "developer_rental_units > 0"
+  form_1076_line: ""
+
+- id: "special_assessments"
+  section: "Project"
+  text: "Are there any active or pending special assessments?"
+  help: "Pending means approved or planned, but not being collected yet."
+  answer_type: "yes_no"
+  form_1076_line: ""
+
+- id: "fannie_known_status"
+  section: "Project"
+  text: "Is it known that Fannie Mae has determined this project ineligible?"
+  help: "A lender can look this up. It shows as 'Unavailable' in Condo Project Manager (CPM)."
+  answer_type: "yes_no"
+  form_1076_line: ""
+
+- id: "freddie_known_status"
+  section: "Project"
+  text: "Is it known that Freddie Mac has determined this project ineligible?"
+  help: "A lender can look this up. It shows as 'Not Eligible' in Condo Project Advisor."
+  answer_type: "yes_no"
+  form_1076_line: ""
+
+- id: "houseboat_or_timeshare"
+  section: "Project"
+  text: "Does the project include houseboats, timeshares or fractional ownership?"
+  help: "Boat slips or cabanas owned by all unit owners together are fine. Answer Yes if they are owned separately."
+  answer_type: "yes_no"
+  form_1076_line: ""
+
+- id: "terminating_or_insolvent"
+  section: "Project"
+  text: "Is the condo being ended, or is the HOA or project in bankruptcy, receivership or a similar proceeding?"
+  help: "Answer Yes if the owners have voted, or are voting, to end the condo or sell the whole building."
+  answer_type: "yes_no"
+  form_1076_line: ""
+
+- id: "manufactured_homes"
+  section: "Project"
+  text: "Does the project contain any manufactured homes?"
+  help: ""
+  answer_type: "yes_no"
+  form_1076_line: "I.8c"
+
+- id: "lender_owes_unpaid_dues"
+  section: "Project"
+  text: "If a lender forecloses on a unit, how many months of unpaid HOA dues must the lender pay?"
+  help: "This comes from state law and the HOA's legal documents."
+  answer_type: "choice"
+  choices: ["none", "1 to 6 months", "7 to 12 months", "more than 12 months"]
+  form_1076_line: "IV.2"

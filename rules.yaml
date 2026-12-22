@@ -1,0 +1,121 @@
+# Every guideline check. See RULES-TEMPLATE.md for what each line means.
+# owner_checked: "no" until the project owner has compared the rule with the current guide.
+
+# ---------- Group 1: checks that run on every project, even when the review is waived ----------
+
+- id: "fannie-known-status"
+  agency: "Fannie"
+  topic: "Agency status"
+  guide_section: "B4-2.1-03"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["fannie_known_status"]
+  flag_when: "fannie_known_status == 'yes'"
+  flag_level: "clear"
+  explanation: "Fannie Mae is reported to have already turned this project down. Ask the lender to confirm its status in Condo Project Manager (CPM)."
+  lender_may_request:
+    - "The project's current CPM status, and the reason for it"
+  request_from: ["Lender"]
+  owner_checked: "no"
+
+- id: "freddie-known-status"
+  agency: "Freddie"
+  topic: "Agency status"
+  guide_section: "5701.2(b)"
+  effective_date: "2026-08-03"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["freddie_known_status"]
+  flag_when: "freddie_known_status == 'yes'"
+  flag_level: "clear"
+  explanation: "Freddie Mac is reported to have already turned this project down. Ask the lender to confirm its status in Condo Project Advisor."
+  lender_may_request:
+    - "The project's current Condo Project Advisor status, and the reason for it"
+  request_from: ["Lender"]
+  owner_checked: "no"
+
+- id: "both-houseboat-timeshare"
+  agency: "Both"
+  topic: "Type of property"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(f) and (g)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["houseboat_or_timeshare"]
+  flag_when: "houseboat_or_timeshare == 'yes'"
+  flag_level: "clear"
+  explanation: "The project appears to include houseboats, timeshares or fractional ownership."
+  lender_may_request:
+    - "Filed condominium declaration"
+    - "Details of how these units are owned"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "both-terminating-insolvent"
+  agency: "Both"
+  topic: "Project ending or insolvent"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(p)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["terminating_or_insolvent"]
+  flag_when: "terminating_or_insolvent == 'yes'"
+  flag_level: "clear"
+  explanation: "The condo may be ending, or may be in bankruptcy, receivership or a similar proceeding. A vote in progress counts too."
+  lender_may_request:
+    - "Board or owner meeting minutes about the vote"
+    - "Court filings or termination documents"
+  request_from: ["HOA", "Management company", "HOA attorney"]
+  owner_checked: "no"
+
+- id: "fannie-manufactured-homes"
+  agency: "Fannie"
+  topic: "Type of property"
+  guide_section: "B4-2.1-02"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["manufactured_homes"]
+  flag_when: "manufactured_homes == 'yes'"
+  flag_level: "potential"
+  explanation: "The project contains manufactured homes, so the review waiver does not appear to apply. Fannie Mae has separate requirements for these projects."
+  lender_may_request:
+    - "Number and type of manufactured homes in the project"
+    - "Details of any ground lease, land trust or shared equity arrangement"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-manufactured-homes"
+  agency: "Freddie"
+  topic: "Type of property"
+  guide_section: "5701.3(l)"
+  effective_date: "2026-05-06"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["manufactured_homes"]
+  flag_when: "manufactured_homes == 'yes'"
+  flag_level: "potential"
+  explanation: "The project contains manufactured homes. Freddie Mac accepts these only in limited cases."
+  lender_may_request:
+    - "Number and type of manufactured homes in the project"
+    - "Whether Fannie Mae has already reviewed the project"
+  request_from: ["HOA", "Management company", "Lender"]
+  owner_checked: "no"
+
+- id: "fannie-priority-lien"
+  agency: "Fannie"
+  topic: "Unpaid dues after foreclosure"
+  guide_section: "B4-2.1-01"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  runs_if_waived: "yes"
+  questions: ["lender_owes_unpaid_dues"]
+  flag_when: "lender_owes_unpaid_dues == '7 to 12 months' or lender_owes_unpaid_dues == 'more than 12 months'"
+  flag_level: "potential"
+  explanation: "The lender may owe more than 6 months of unpaid HOA dues after a foreclosure. Fannie Mae generally limits this to 6 months, with an exception for some older state laws."
+  lender_may_request:
+    - "The part of the declaration or bylaws about unpaid dues"
+    - "The state law that applies"
+  request_from: ["HOA", "Management company", "HOA attorney"]
+  owner_checked: "no"

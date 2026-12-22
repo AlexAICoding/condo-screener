@@ -1,0 +1,76 @@
+# Made-up projects with the results we expect. None of these are real.
+# A blank (null) answer means "Don't know". Anything not listed in "answers" uses the usual answer below.
+
+usual_answers: &usual
+  total_units: 100
+  unit_styles: "all attached"
+  units_sold: 100
+  project_complete: "yes"
+  more_phases: "no"
+  owners_control_hoa: "yes"
+  special_assessments: "no"
+  fannie_known_status: "no"
+  freddie_known_status: "no"
+  houseboat_or_timeshare: "no"
+  terminating_or_insolvent: "no"
+  manufactured_homes: "no"
+  lender_owes_unpaid_dues: "none"
+
+projects:
+  - name: "Sold-out 100 units"
+    answers: {}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+  - name: "80% sold, no developer rentals"
+    answers: {units_sold: 80, developer_rental_units: 0}
+    expect: {Fannie: ["new", "no flags"], Freddie: ["established", "no flags"]}
+  - name: "80% sold, 20 developer rentals"
+    answers: {units_sold: 80, developer_rental_units: 20, developer_dues_current: "yes"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+  - name: "Same, but with a special assessment"
+    answers: {units_sold: 80, developer_rental_units: 20, developer_dues_current: "yes", special_assessments: "yes"}
+    expect: {Fannie: ["new", "no flags"], Freddie: ["established", "no flags"]}
+  - name: "Exactly 90% sold"
+    answers: {units_sold: 90}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+  - name: "74% sold"
+    answers: {units_sold: 74}
+    expect: {Fannie: ["new", "no flags"], Freddie: ["new", "no flags"]}
+  - name: "Units sold not known"
+    answers: {units_sold: null, developer_rental_units: null, developer_dues_current: null}
+    expect: {Fannie: ["unknown", "needs info"], Freddie: ["unknown", "needs info"]}
+  - name: "4 units"
+    answers: {total_units: 4, units_sold: 4}
+    expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
+  - name: "8 units, no larger development"
+    answers: {total_units: 8, units_sold: 8, larger_development: "neither"}
+    expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
+  - name: "8 units in a master association"
+    answers: {total_units: 8, units_sold: 8, larger_development: "master association"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+  - name: "8 units in a larger development with no master association"
+    answers: {total_units: 8, units_sold: 8, larger_development: "larger development only"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["waived", "no flags"]}
+  - name: "8 units, master association not known"
+    answers: {total_units: 8, units_sold: 8, larger_development: null}
+    expect: {Fannie: ["unknown", "needs info"], Freddie: ["unknown", "needs info"]}
+  - name: "Mixed project, detached unit"
+    answers: {unit_styles: "mix", subject_unit_detached: "yes"}
+    expect: {Fannie: ["waived", "no flags"], Freddie: ["waived", "no flags"]}
+  - name: "Mixed project, attached unit"
+    answers: {unit_styles: "mix", subject_unit_detached: "no"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
+  - name: "4 units with manufactured homes"
+    answers: {total_units: 4, units_sold: 4, manufactured_homes: "yes"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+  - name: "Waived 4 units, but the owners are voting to end the condo"
+    answers: {total_units: 4, units_sold: 4, terminating_or_insolvent: "yes"}
+    expect: {Fannie: ["waived", "clear"], Freddie: ["waived", "clear"]}
+  - name: "Known Fannie Mae problem only"
+    answers: {fannie_known_status: "yes"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "no flags"]}
+  - name: "Agency status not known"
+    answers: {fannie_known_status: null, freddie_known_status: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+  - name: "Lender owes 9 months of dues"
+    answers: {lender_owes_unpaid_dues: "7 to 12 months"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "no flags"]}
