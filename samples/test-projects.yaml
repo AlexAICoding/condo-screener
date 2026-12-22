@@ -16,6 +16,9 @@ usual_answers:
   fannie_known_status: "no"
   freddie_known_status: "no"
   houseboat_or_timeshare: "no"
+  community_apartment: "no"
+  shares_land: "yes"
+  separate_parcels: "no"
   terminating_or_insolvent: "no"
   manufactured_homes: "no"
   lender_owes_unpaid_dues: "none"
@@ -94,6 +97,7 @@ usual_answers:
   was_hotel: "no"
   condotel_signs: "no"
   commercial_space: "no"
+  separate_meters: "yes"
   mandatory_membership: "no"
   continuing_care: "no"
   multi_unit_deed: "no"
@@ -104,6 +108,7 @@ usual_answers:
   owners_own_amenities: "yes"
   legal_phases: "no"
   developer_pays_dues: "yes"
+  master_dues_over_50: "no"
   seller_incentives: "no"
   converted_building: "no"
   form_type: "Form 1076"
@@ -849,3 +854,47 @@ projects:
     answers: {form_date: null}
     expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
     triggers: {Fannie: [], Freddie: []}
+  - name: "HOA suing over another matter, over 10% of reserves"
+    answers: {hoa_litigation: "yes", reserve_balance: 100000, legal_case_list: [{case_kind: "HOA suing over another matter", case_amount: 20000}]}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-litigation-documents", "fannie-litigation-may-be-minor"], Freddie: ["both-litigation-documents", "freddie-litigation-not-minor"]}
+  - name: "HOA suing over another matter, at 10% of reserves"
+    answers: {hoa_litigation: "yes", reserve_balance: 100000, legal_case_list: [{case_kind: "HOA suing over another matter", case_amount: 10000}]}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-litigation-documents", "both-litigation-may-be-minor"], Freddie: ["both-litigation-documents", "both-litigation-may-be-minor"]}
+  - name: "Damage to one unit, over 10% of reserves"
+    answers: {hoa_litigation: "yes", reserve_balance: 100000, legal_case_list: [{case_kind: "damage to one unit only", case_amount: 20000}]}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-litigation-documents", "fannie-litigation-may-be-minor"], Freddie: ["both-litigation-documents", "freddie-litigation-not-minor"]}
+  - name: "Damage to one unit, insured"
+    answers: {hoa_litigation: "yes", reserve_balance: 100000, legal_case_list: [{case_kind: "damage to one unit only", case_amount: 20000, case_insurer_covers: "yes"}]}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "potential"]}
+    triggers: {Fannie: ["both-litigation-documents", "both-litigation-may-be-minor"], Freddie: ["both-litigation-documents", "both-litigation-may-be-minor"]}
+  - name: "Damage to one unit, but it affects safety"
+    answers: {hoa_litigation: "yes", reserve_balance: 100000, legal_case_list: [{case_kind: "damage to one unit only", case_amount: 20000, case_affects_safety: "yes"}]}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-litigation-documents", "both-litigation-safety"], Freddie: ["both-litigation-documents", "both-litigation-safety"]}
+  - name: "Tenancy-in-common project"
+    answers: {community_apartment: "yes"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-community-apartment"], Freddie: ["both-community-apartment"]}
+  - name: "Owners don't share the land"
+    answers: {shares_land: "no"}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: [], Freddie: ["freddie-land-ownership"]}
+  - name: "Land ownership not known"
+    answers: {shares_land: null}
+    expect: {Fannie: ["established", "no flags"], Freddie: ["established", "needs info"]}
+    triggers: {Fannie: [], Freddie: []}
+  - name: "Land in pieces that don't touch"
+    answers: {separate_parcels: "yes"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["fannie-separate-parcels"], Freddie: []}
+  - name: "Shared utility meters"
+    answers: {separate_meters: "no"}
+    expect: {Fannie: ["established", "potential"], Freddie: ["established", "no flags"]}
+    triggers: {Fannie: ["fannie-shared-meters"], Freddie: []}
+  - name: "New project, master association dues over $50"
+    answers: {master_dues_over_50: "yes", units_sold: 70, units_developer_owned: 30, units_owner_occupied: 50, units_second_home: 5, units_investor: 15, developer_for_sale_vacant: 10, developer_market_rentals: 10, developer_rent_regulated: 10, developer_non_evict: 0}
+    expect: {Fannie: ["new", "no flags"], Freddie: ["new", "no flags"]}
+    triggers: {Fannie: ["both-new-overlays", "both-new-legal-documents", "fannie-new-master-association"], Freddie: ["both-new-overlays", "both-new-legal-documents"]}

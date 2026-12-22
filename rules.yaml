@@ -52,6 +52,53 @@
   request_from: ["HOA", "Management company"]
   owner_checked: "no"
 
+- id: "both-community-apartment"
+  agency: "Both"
+  topic: "Type of property"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.3(e)"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  questions: ["community_apartment"]
+  flag_when: "community_apartment == 'yes'"
+  flag_level: "clear"
+  explanation: "The project appears to be a community apartment or tenancy-in-common project, not a legal condominium."
+  lender_may_request:
+    - "Filed condominium declaration"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
+- id: "freddie-land-ownership"
+  agency: "Freddie"
+  topic: "Type of property"
+  guide_section: "5701.3(a)"
+  effective_date: "2026-05-06"
+  applies_when: {}
+  questions: ["shares_land"]
+  flag_when: "shares_land == 'no'"
+  flag_level: "clear"
+  explanation: "The unit owners don't appear to share ownership, or a lease, of the land under the project."
+  lender_may_request:
+    - "Filed condominium declaration"
+    - "Ground lease, if there is one"
+  request_from: ["HOA", "Management company", "HOA attorney"]
+  owner_checked: "no"
+
+- id: "fannie-separate-parcels"
+  agency: "Fannie"
+  topic: "Type of property"
+  guide_section: "B4-2.2-01"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["separate_parcels"]
+  flag_when: "separate_parcels == 'yes'"
+  flag_level: "clear"
+  explanation: "The project appears to be spread over pieces of land that don't touch. Being divided only by streets is fine."
+  lender_may_request:
+    - "Site plan or survey"
+    - "Filed condominium declaration"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
 - id: "both-terminating-insolvent"
   agency: "Both"
   topic: "Project ending or insolvent"
@@ -235,7 +282,7 @@
 - id: "both-late-dues-60"
   agency: "Both"
   topic: "Late dues"
-  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(c) and 5701.6(c)"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(c) and 5701.6(d)"
   effective_date: "2026-08-05"
   applies_when: {}
   questions: ["total_units", "units_late_60"]
@@ -252,7 +299,7 @@
 - id: "both-late-dues-30"
   agency: "Both"
   topic: "Late dues"
-  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(c) and 5701.6(c)"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(c) and 5701.6(d)"
   effective_date: "2026-08-05"
   applies_when: {}
   questions: ["total_units", "units_late_60", "units_late_30"]
@@ -268,7 +315,7 @@
 - id: "both-late-dues-could-exceed"
   agency: "Both"
   topic: "Late dues"
-  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(c) and 5701.6(c)"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(c) and 5701.6(d)"
   effective_date: "2026-08-05"
   applies_when: {}
   questions: ["total_units", "units_late_60", "units_late_30"]
@@ -414,7 +461,7 @@
 - id: "freddie-reserves-10-low"
   agency: "Freddie"
   topic: "Reserves"
-  guide_section: "5701.5(b) and 5701.6(b)"
+  guide_section: "5701.5(b) and 5701.6(c)"
   effective_date: "2026-08-03"
   applies_when:
     condition: "application_date < '2027-01-04'"
@@ -434,7 +481,7 @@
 - id: "freddie-reserves-10-alternative"
   agency: "Freddie"
   topic: "Reserves"
-  guide_section: "5701.5(b) and 5701.6(b)"
+  guide_section: "5701.5(b) and 5701.6(c)"
   effective_date: "2026-08-03"
   applies_when:
     condition: "application_date < '2027-01-04'"
@@ -453,7 +500,7 @@
 - id: "freddie-reserves-15-low"
   agency: "Freddie"
   topic: "Reserves"
-  guide_section: "5701.5(b) and 5701.6 (January 4, 2027 versions)"
+  guide_section: "5701.5(b) and 5701.6(c) (January 4, 2027 versions)"
   effective_date: "2027-01-04"
   goes_by_application_date: "yes"
   applies_when:
@@ -474,7 +521,7 @@
 - id: "freddie-reserves-15-alternative"
   agency: "Freddie"
   topic: "Reserves"
-  guide_section: "5701.5(b) and 5701.6 (January 4, 2027 versions)"
+  guide_section: "5701.5(b) and 5701.6(c) (January 4, 2027 versions)"
   effective_date: "2027-01-04"
   goes_by_application_date: "yes"
   applies_when:
@@ -494,7 +541,7 @@
 - id: "freddie-reserves-change-coming"
   agency: "Freddie"
   topic: "Reserves"
-  guide_section: "5701.5(b) and 5701.6 (January 4, 2027 versions)"
+  guide_section: "5701.5(b) and 5701.6(c) (January 4, 2027 versions)"
   effective_date: "2027-01-04"
   goes_by_application_date: "yes"
   applies_when: {}
@@ -510,7 +557,7 @@
 - id: "both-study-old"
   agency: "Both"
   topic: "Reserves"
-  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(d) and 5701.6(j)"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(d) and 5701.6(k)"
   effective_date: "2026-08-05"
   applies_when: {}
   questions: ["reserve_study", "study_date"]
@@ -556,7 +603,7 @@
 - id: "freddie-deductible-funding"
   agency: "Freddie"
   topic: "Budget"
-  guide_section: "5701.5(b) and 5701.6(b)"
+  guide_section: "5701.5(b) and 5701.6(c)"
   effective_date: "2026-08-03"
   applies_when: {}
   questions: ["budget_funds_deductibles"]
@@ -607,7 +654,7 @@
 - id: "freddie-parking-income"
   agency: "Freddie"
   topic: "HOA income"
-  guide_section: "5701.5(b) and 5701.6(b)"
+  guide_section: "5701.5(b) and 5701.6(c)"
   effective_date: "2026-08-03"
   applies_when: {}
   questions: ["hoa_other_income", "budget_total_income", "income_parking"]
@@ -662,7 +709,7 @@
 - id: "both-special-assessment-late"
   agency: "Both"
   topic: "Special assessments"
-  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(c) and 5701.6(c)"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(c) and 5701.6(d)"
   effective_date: "2026-08-05"
   applies_when: {}
   check_each: "special assessment"
@@ -1733,7 +1780,7 @@
   questions: ["hoa_litigation", "case_injury_death"]
   flag_when: "case_injury_death == 'yes'"
   flag_level: "clear"
-  explanation: "A legal case involves an injury or death. Fannie Mae allows a narrow exception if the amount is known and the insurer defends and covers it."
+  explanation: "A legal case involves an injury or death. The lender may be able to accept it if the insurer defends and covers it. Fannie Mae also requires the amount to be known."
   lender_may_request:
     - "Filed court complaint, or the latest amended one"
     - "Recent attorney opinion letter. It should give the reason for the case, and say whether the insurer is defending it and is likely to cover the cost"
@@ -1788,6 +1835,44 @@
   show_math: ["case_amount / reserve_balance"]
   flag_level: "clear"
   explanation: "This legal case doesn't appear to fit the usual exceptions for minor cases. The lender will decide."
+  lender_may_request:
+    - "Filed court complaint, or the latest amended one"
+    - "Recent attorney opinion letter. It should give the reason for the case, and say whether the insurer is defending it and is likely to cover the cost"
+    - "Latest reserve account statement"
+  request_from: ["HOA", "Management company", "HOA attorney"]
+  owner_checked: "no"
+
+- id: "fannie-litigation-may-be-minor"
+  agency: "Fannie"
+  topic: "Litigation"
+  guide_section: "B4-2.1-03"
+  effective_date: "2026-11-04"
+  applies_when: {}
+  check_each: "legal case"
+  questions: ["hoa_litigation", "case_affects_safety", "case_injury_death", "case_open_defects", "case_insurer_covers", "case_kind", "case_amount", "reserve_balance"]
+  flag_when: "case_affects_safety == 'no' and case_injury_death == 'no' and case_open_defects == 'no' and case_insurer_covers == 'no' and (case_kind == 'HOA suing over another matter' or case_kind == 'damage to one unit only') and case_amount > reserve_balance * 0.1"
+  show_math: ["case_amount / reserve_balance"]
+  flag_level: "potential"
+  explanation: "Fannie Mae may treat this kind of case as minor, even though it is over 10% of reserves. The lender decides, including whether it could hurt the HOA's finances."
+  lender_may_request:
+    - "Filed court complaint, or the latest amended one"
+    - "Recent attorney opinion letter. It should give the reason for the case, and say whether the insurer is defending it and is likely to cover the cost"
+    - "Latest reserve account statement"
+  request_from: ["HOA", "Management company", "HOA attorney"]
+  owner_checked: "no"
+
+- id: "freddie-litigation-not-minor"
+  agency: "Freddie"
+  topic: "Litigation"
+  guide_section: "5701.3(i)"
+  effective_date: "2026-05-06"
+  applies_when: {}
+  check_each: "legal case"
+  questions: ["hoa_litigation", "case_affects_safety", "case_injury_death", "case_open_defects", "case_insurer_covers", "case_kind", "case_amount", "reserve_balance"]
+  flag_when: "case_affects_safety == 'no' and case_injury_death == 'no' and case_open_defects == 'no' and case_insurer_covers == 'no' and (case_kind == 'HOA suing over another matter' or case_kind == 'damage to one unit only') and case_amount > reserve_balance * 0.1"
+  show_math: ["case_amount / reserve_balance"]
+  flag_level: "clear"
+  explanation: "This legal case doesn't appear to fit Freddie Mac's exceptions for minor cases. The lender will decide."
   lender_may_request:
     - "Filed court complaint, or the latest amended one"
     - "Recent attorney opinion letter. It should give the reason for the case, and say whether the insurer is defending it and is likely to cover the cost"
@@ -2135,6 +2220,21 @@
   request_from: ["Insurance provider"]
   owner_checked: "yes"
 
+- id: "fannie-shared-meters"
+  agency: "Fannie"
+  topic: "Amenities and ownership"
+  guide_section: "B4-2.2-01"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["separate_meters"]
+  flag_when: "separate_meters == 'no'"
+  flag_level: "potential"
+  explanation: "Units appear to share utility meters. The lender must confirm that this is common in the area, and that the budget has enough money for utilities."
+  lender_may_request:
+    - "Current budget showing utility costs"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
 - id: "both-mandatory-membership"
   agency: "Both"
   topic: "Amenities and ownership"
@@ -2155,7 +2255,7 @@
   agency: "Both"
   topic: "Amenities and ownership"
   guide_section: "Fannie B4-2.2-01; Freddie 5701.3(h)"
-  effective_date: "2026-11-04"
+  effective_date: "2026-08-05"
   applies_when: {}
   questions: ["owners_own_amenities", "amenities_shared_agreement"]
   flag_when: "amenities_shared_agreement == 'no'"
@@ -2171,7 +2271,7 @@
   agency: "Both"
   topic: "Amenities and ownership"
   guide_section: "Fannie B4-2.2-01; Freddie 5701.3(h)"
-  effective_date: "2026-11-04"
+  effective_date: "2026-08-05"
   applies_when: {}
   questions: ["owners_own_amenities", "amenities_shared_agreement"]
   flag_when: "amenities_shared_agreement == 'yes'"
@@ -2250,7 +2350,7 @@
 - id: "both-new-legal-documents"
   agency: "Both"
   topic: "New project"
-  guide_section: "Fannie B4-2.2-02; Freddie 5701.6"
+  guide_section: "Fannie B4-2.2-02; Freddie 5701.6(f) and (h) to (j)"
   effective_date: "2026-08-05"
   applies_when:
     project_type: "new"
@@ -2267,7 +2367,7 @@
 - id: "both-new-presales"
   agency: "Both"
   topic: "New project"
-  guide_section: "Fannie B4-2.2-02; Freddie 5701.6"
+  guide_section: "Fannie B4-2.2-02; Freddie 5701.6(b)"
   effective_date: "2026-08-05"
   applies_when:
     project_type: "new"
@@ -2285,7 +2385,7 @@
 - id: "both-new-building-phases"
   agency: "Both"
   topic: "New project"
-  guide_section: "Fannie B4-2.2-02; Freddie 5701.6"
+  guide_section: "Fannie B4-2.2-02; Freddie 5701.6(a) and (b)"
   effective_date: "2026-08-05"
   applies_when:
     project_type: "new"
@@ -2301,7 +2401,7 @@
 - id: "both-new-not-finished"
   agency: "Both"
   topic: "New project"
-  guide_section: "Fannie B4-2.2-02; Freddie 5701.6"
+  guide_section: "Fannie B4-2.2-02; Freddie 5701.6(a)"
   effective_date: "2026-08-05"
   applies_when:
     project_type: "new"
@@ -2350,7 +2450,7 @@
 - id: "freddie-new-developer-dues"
   agency: "Freddie"
   topic: "New project"
-  guide_section: "5701.6"
+  guide_section: "5701.6(c)"
   effective_date: "2026-08-03"
   applies_when:
     project_type: "new"
@@ -2363,10 +2463,27 @@
   request_from: ["HOA", "Management company", "Developer"]
   owner_checked: "no"
 
+- id: "fannie-new-master-association"
+  agency: "Fannie"
+  topic: "New project"
+  guide_section: "B4-2.2-02"
+  effective_date: "2026-08-05"
+  applies_when:
+    project_type: "new"
+  questions: ["master_dues_over_50"]
+  flag_when: "master_dues_over_50 == 'yes'"
+  flag_level: "note"
+  explanation: "Owners pay more than $50 a month to a separate master association. The lender must review its overall development plan."
+  lender_may_request:
+    - "Overall development plan for the master association"
+    - "Master association budget"
+  request_from: ["Developer", "HOA", "Management company"]
+  owner_checked: "no"
+
 - id: "both-new-incentives"
   agency: "Both"
   topic: "New project"
-  guide_section: "Fannie B4-2.1-03; Freddie 5701.6(l)"
+  guide_section: "Fannie B4-2.1-03; Freddie 5701.6(m)"
   effective_date: "2026-11-04"
   applies_when:
     project_type: "new"
@@ -2446,7 +2563,7 @@
 - id: "freddie-conversion-report-concerns"
   agency: "Freddie"
   topic: "Conversion"
-  guide_section: "5701.6"
+  guide_section: "5701.6(g)"
   effective_date: "2026-08-03"
   applies_when:
     project_type: "new"
@@ -2462,7 +2579,7 @@
 - id: "freddie-conversion-no-report"
   agency: "Freddie"
   topic: "Conversion"
-  guide_section: "5701.6"
+  guide_section: "5701.6(g)"
   effective_date: "2026-08-03"
   applies_when:
     project_type: "new"
@@ -2478,7 +2595,7 @@
 - id: "both-conversion-work"
   agency: "Both"
   topic: "Conversion"
-  guide_section: "Fannie B4-2.2-01; Freddie 5701.6"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.6(g)"
   effective_date: "2026-08-05"
   applies_when: {}
   questions: ["converted_building", "conversion_work_done"]
@@ -2493,7 +2610,7 @@
 - id: "freddie-conversion-working-capital"
   agency: "Freddie"
   topic: "Conversion"
-  guide_section: "5701.6"
+  guide_section: "5701.6(c)"
   effective_date: "2026-08-03"
   applies_when:
     project_type: "new"

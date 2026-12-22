@@ -2,9 +2,9 @@
 # Update the dates here when the rules have been checked against a newer guide.
 
 versions:
-  fannie_date: "November 4, 2026"
-  freddie_date: "November 2, 2026"
-  freddie_insurance_read_online: "December 22, 2026"
+  fannie_date: "December 9, 2026"
+  freddie_date: "as shown online December 22, 2026"
+  compared_online: "December 22, 2026"
   form_1076: "March 2016, with the December 2021 addendum"
 
 # Shown on the Home screen, and at the top and bottom of every result.

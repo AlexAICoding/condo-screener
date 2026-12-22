@@ -148,6 +148,27 @@
   answer_type: "yes_no"
   form_1076_line: ""
 
+- id: "community_apartment"
+  section: "Project"
+  text: "Is it a community apartment or tenancy-in-common project, rather than a legal condominium?"
+  help: "In these, owners share the whole building and only have the right to live in one unit."
+  answer_type: "yes_no"
+  form_1076_line: ""
+
+- id: "shares_land"
+  section: "Project"
+  text: "Do the unit owners together own, or lease, the land under the project?"
+  help: "The declaration says. Answer No if someone else owns the land and there is no lease to the unit owners."
+  answer_type: "yes_no"
+  form_1076_line: ""
+
+- id: "separate_parcels"
+  section: "Project"
+  text: "Is the project spread over pieces of land that don't touch?"
+  help: "Answer No if only streets divide it."
+  answer_type: "yes_no"
+  form_1076_line: ""
+
 - id: "terminating_or_insolvent"
   section: "Project"
   text: "Is the condo being ended, or is the HOA or project in bankruptcy, receivership or a similar proceeding?"
@@ -1148,7 +1169,7 @@
   text: "Which of these fits best?"
   help: ""
   answer_type: "choice"
-  choices: ["HOA collecting dues or foreclosing", "neighbor dispute, not about money", "money back for finished repairs", "something else"]
+  choices: ["HOA collecting dues or foreclosing", "neighbor dispute, not about money", "money back for finished repairs", "HOA suing over another matter", "damage to one unit only", "something else"]
   ask_when: "hoa_litigation == 'yes'"
   ask_for_each: "legal case"
   form_1076_line: ""
@@ -1293,6 +1314,13 @@
   ask_when: "commercial_space == 'yes' and flood_zone == 'yes'"
   form_1076_line: ""
 
+- id: "separate_meters"
+  section: "Amenities and ownership"
+  text: "Does each unit have its own utility meters?"
+  help: "Answer No if units share a meter for electricity, gas or water."
+  answer_type: "yes_no"
+  form_1076_line: ""
+
 - id: "mandatory_membership"
   section: "Amenities and ownership"
   text: "Must owners join or pay dues to a club or facility that someone other than the HOA or master association owns?"
@@ -1402,6 +1430,14 @@
   help: "Answer Yes if no other owner is paying dues yet."
   answer_type: "yes_no"
   ask_when: "(units_sold / total_units * 100 < 90 or project_complete == 'no' or more_phases == 'yes' or owners_control_hoa == 'no') and units_developer_owned > 0"
+  form_1076_line: ""
+
+- id: "master_dues_over_50"
+  section: "New project"
+  text: "Do owners pay more than $50 a month to a separate master association?"
+  help: "This is on top of the condo's own HOA dues. Answer No if there isn't a master association."
+  answer_type: "yes_no"
+  ask_when: "units_sold / total_units * 100 < 90 or project_complete == 'no' or more_phases == 'yes' or owners_control_hoa == 'no'"
   form_1076_line: ""
 
 - id: "seller_incentives"

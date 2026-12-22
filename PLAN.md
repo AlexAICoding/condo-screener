@@ -426,6 +426,7 @@ Request from: HOA / management company / HOA's attorney.
 |---|---|
 | Relates to safety, structure, habitability or functional use | Red flag |
 | May fit a guide's "minor matter" exception, e.g. insurer defending and covering it, HOA collecting past-due dues, amount no more than 10% of funded reserves | Potential red flag – review: "The lender decides whether this is minor" |
+| HOA suing over another matter, or damage to one unit only, over 10% of reserves and not insured (added 12/22) | Fannie: Potential red flag – review. Freddie: Red flag, because its guide doesn't list these as minor |
 | Injury or death, or a construction-defect case brought by the HOA | Red flag, with a note that Fannie allows narrow exceptions |
 | Not known | Needs more information |
 
@@ -638,8 +639,8 @@ The results page has an **Information used** section, grouped by document: Quest
 
 | Guide | Version |
 |---|---|
-| Fannie Mae Selling Guide, B4-2, B7-3 and B7-4 | Published November 4, 2026 |
-| Freddie Mac Guide, Chapters 5701–5704 | As of November 2, 2026 |
+| Fannie Mae Selling Guide, B4-2, B7-3 and B7-4 | Published November 4, 2026. Read again December 22, 2026 (published December 9, 2026) |
+| Freddie Mac Guide, Chapters 5701–5704 | As of November 2, 2026. Sections 5701.1–5701.3 and 5701.5–5701.7 read again online December 22, 2026 |
 | Freddie Mac Guide, Chapter 4703 | Read online December 22, 2026 |
 | Form 1076 / Form 476 | March 2016, with the December 2021 addendum |
 

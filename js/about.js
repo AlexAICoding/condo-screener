@@ -10,7 +10,7 @@ export function aboutPage() {
   return [
     h("h1", {}, "About this tool"),
     h("p", { class: "lead" }, "Condo Screener helps loan officers and realtors see what a lender may question about a condo project before they ask."),
-    checked < rules.length ? h("p", { class: "notice" }, `This tool is still being tested. ${checked} of its ${rules.length} rules have had a final check against the guides.`) : null,
+    checked < rules.length ? h("p", { class: "notice" }, `This tool is still being tested. Rules that come from the guides were compared with them online on ${versions.compared_online}, using AI. The project owner has personally checked ${checked} of the ${rules.length} rules.`) : null,
     h("h2", {}, "How it works"),
     h("ol", {},
       h("li", {}, "You answer questions about the project. You can also add PDFs, and the tool will look for answers in them."),
