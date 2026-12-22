@@ -24,7 +24,12 @@ h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
 h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
 p, li { max-width: 68ch; }
 p { margin: 0 0 .75rem; }
-ul { margin: 0 0 .75rem; padding-left: 1.25rem; }
+ul, main > ol { margin: 0 0 .75rem; padding-left: 1.25rem; }
+dl { margin: 0 0 .75rem; max-width: 52rem; }
+dl > div { display: grid; gap: 0 1.5rem; padding: .55rem 0; border-top: 1px solid var(--rule); }
+dt { font-weight: 600; }
+dd { margin: 0; }
+@media (min-width: 40rem) { dl > div { grid-template-columns: 15rem minmax(0, 1fr); } }
 a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .field:focus { outline: none; box-shadow: -4px 0 0 var(--accent); }

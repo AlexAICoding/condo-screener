@@ -4,8 +4,8 @@ A free, rules-based screening tool for condominium projects. It compares project
 Freddie Mac condo project guidelines, points out red flags, and lists what a lender may ask the HOA, its management
 company or its insurance provider for.
 
-**Status: in progress.** The questionnaire, document reading, rule checks and results page work.
-The rules still need to be checked against the current guides by the project owner.
+**Status: being tested.** Every screen works. The rules still need to be checked against the current guides by the
+project owner.
 
 - [PLAN.md](PLAN.md): what the tool will do and how it will be built
 - [RULES-TEMPLATE.md](RULES-TEMPLATE.md): how each guideline rule is written

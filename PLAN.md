@@ -661,6 +661,7 @@ site so documents can be read in the browser. It will be hosted on GitHub Pages.
 | `js/engine.js`, `js/expression.js` | Work out the project type and run every rule |
 | `js/documents.js`, `js/pdf.js`, `js/find.js` | Read PDFs, look for answers in them, and let the user check each one |
 | `vendor/pdfjs/` | PDF.js, the free PDF reader stored with the site |
+| `js/about.js` | The About page. Its word list and guide dates come from `guides.yaml` |
 | `js/yaml.js`, `js/check-files.js` | Read the data files, and point out mistakes in them by name or line |
 | `tests.html` | Runs the made-up projects. Open it after changing a rule |
 

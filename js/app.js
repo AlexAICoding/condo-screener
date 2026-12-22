@@ -1,3 +1,4 @@
+import { aboutPage } from "./about.js";
 import { loadAll } from "./data.js";
 import { h } from "./dom.js";
 import { documentsPage } from "./documents.js";
@@ -33,12 +34,13 @@ async function start() {
 function show(moveFocus) {
   const [page, part] = location.hash.slice(1).split("/");
   if (page === "main") return;
-  const view = { documents: documentsPage, questions: () => questionsPage(decodeURIComponent(part || "")), results: resultsPage }[page] || homePage;
+  const view = { documents: documentsPage, questions: () => questionsPage(decodeURIComponent(part || "")), results: resultsPage, about: aboutPage }[page] || homePage;
   document.querySelectorAll(".top nav a").forEach((a) => {
     if (a.getAttribute("href") === `#${page}`) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
   main.replaceChildren(...[view()].flat());
+  document.title = view === homePage ? "Condo Screener" : `${main.querySelector("h1")?.textContent || "Results"} – Condo Screener`;
   if (moveFocus) {
     scrollTo(0, 0);
     main.focus({ preventScroll: true });
