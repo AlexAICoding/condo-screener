@@ -128,13 +128,23 @@ function flag({ rule, item, mayApply, partial }, cls) {
   const { shown } = state;
   const own = item === undefined ? null : shown.items[rule.check_each][item];
   const math = mathLines(rule, own?.values || shown.main.values, { ...shown.main.asked, ...own?.asked }, shown.today);
+  const answers = (rule.show_answers || []).filter((id) => shown.main.values[id] !== null && shown.main.asked[id] === "yes").map((id) => answerLine(id, shown.main.values[id]));
   return h("li", { class: cls },
     h("p", { class: "topic" }, item === undefined ? rule.topic : `${rule.topic} · ${itemTitle(rule.check_each, item)}`),
     h("p", {}, partial ? rule.partial_explanation : rule.explanation),
     math.length ? h("ul", { class: "math" }, math.map((m) => h("li", {}, m))) : null,
+    answers.length ? h("ul", { class: "math" }, answers.map((a) => h("li", {}, a))) : null,
     mayApply ? h("p", { class: "quiet" }, "May not apply if the project review is waived.") : null,
     rule.lender_may_request?.length ? h("div", { class: "ask" }, h("p", {}, "A lender may ask for:"), h("ul", {}, rule.lender_may_request.map((x) => h("li", {}, x))), h("p", { class: "quiet" }, `From: ${rule.request_from.join(", ")}`)) : null,
     h("p", { class: "quiet" }, `Source: ${rule.guide_section}`));
+}
+
+// An answer shown on a flag, such as "Last inspection reported: 2026 (Form 1076, Addendum 1)".
+function answerLine(id, value) {
+  const q = state.engine.question.get(id);
+  const { found, quote, source } = originOf(state.answers, id) || {};
+  const where = found === undefined ? "entered by you" : found !== value ? "edited by you" : quote?.startsWith("Form 1076, ") ? quote : source;
+  return [`${q.label}: `, h("strong", {}, answerText(q, value)), ` (${where})`];
 }
 
 // ---------- Shown on every result ----------

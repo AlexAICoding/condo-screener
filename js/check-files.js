@@ -4,7 +4,7 @@ import { LISTS } from "./engine.js";
 
 const LEVELS = ["clear", "potential", "needs_info", "note", "watch"];
 const TYPES = ["yes_no", "number", "money", "date", "choice", "text"];
-const RULE_LINES = ["id", "agency", "topic", "guide_section", "effective_date", "goes_by_application_date", "applies_when", "runs_if_waived", "check_each", "questions", "must_answer", "limit", "flag_when", "show_math", "flag_level", "explanation", "partial_when", "partial_explanation", "lender_may_request", "request_from", "owner_checked"];
+const RULE_LINES = ["id", "agency", "topic", "guide_section", "effective_date", "goes_by_application_date", "applies_when", "runs_if_waived", "check_each", "questions", "must_answer", "limit", "flag_when", "show_math", "show_answers", "flag_level", "explanation", "partial_when", "partial_explanation", "lender_may_request", "request_from", "owner_checked"];
 const REQUIRED = ["id", "agency", "topic", "guide_section", "questions", "flag_when", "flag_level", "explanation", "request_from", "owner_checked"];
 const QUESTION_LINES = ["id", "section", "text", "label", "help", "answer_type", "choices", "ask_when", "ask_for_each", "form_1076_line"];
 const BANNED = /\b(non-)?(in)?eligible\b|warrantable|\bapproved\b/i;
@@ -81,6 +81,11 @@ export function checkFiles({ questions, calculations, projectTypes, rules }) {
     Object.keys(when).filter((k) => !["project_type", "min_units", "max_units", "condition"].includes(k)).forEach((k) => say(where, `"${k}" can't be used in applies_when`));
     if (when.project_type && !["new", "established"].includes(when.project_type)) say(where, "project_type must be new or established");
     if (when.condition) formula(where, when.condition, anyName);
+    (r.show_answers || []).forEach((id) => {
+      if (!known.has(id)) say(where, `"${id}" in show_answers is not a question`);
+      else if (!known.get(id).label) say(where, `"${id}" is shown on the flag, so it needs a label in questions.yaml`);
+      else if (known.get(id).ask_for_each) say(where, `"${id}" can't be used in show_answers, because there can be several answers`);
+    });
     (r.show_math || []).forEach((m) => {
       formula(where, m, anyName);
       names(m).filter((id) => known.has(id) && !known.get(id).label).forEach((id) => say(where, `"${id}" is shown in the math, so it needs a label in questions.yaml`));

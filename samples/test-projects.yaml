@@ -635,11 +635,11 @@ projects:
     expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
     triggers: {Fannie: ["both-evacuation-order"], Freddie: ["both-evacuation-order"]}
   - name: "Clean inspection"
-    answers: {recent_inspection: "yes", inspection_critical: "no", inspection_regulatory: "no", structural_documents: "yes"}
+    answers: {recent_inspection: "yes", last_inspection: "2025", inspection_findings: "no", inspection_critical: "no", inspection_regulatory: "no", structural_documents: "yes"}
     expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
     triggers: {Fannie: ["both-inspection-review", "both-structural-documents"], Freddie: ["both-inspection-review", "both-structural-documents"]}
   - name: "Inspection result not known"
-    answers: {recent_inspection: "yes", inspection_critical: null, inspection_regulatory: null}
+    answers: {recent_inspection: "yes", last_inspection: null, inspection_findings: null, inspection_critical: null, inspection_regulatory: null}
     expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
     triggers: {Fannie: ["both-inspection-review"], Freddie: ["both-inspection-review"]}
   - name: "Open code violation"

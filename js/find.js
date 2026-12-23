@@ -236,6 +236,21 @@ export function readFlatForm(pages) {
 
 // ---------- Form 1076, box by box ----------
 
+// Whether a date is within the last 3 years. Forms often give only a year, or a month and year. If the 3-year limit
+// falls inside that month or year, or the text isn't a past date, the answer is null.
+export function isRecent(text, today) {
+  const t = text.trim();
+  const limit = shiftMonths(today, -36);
+  const full = readDate(t);
+  if (full) return full > today ? null : full >= limit;
+  const slash = t.match(/^(\d{1,2})[\/-](20\d\d)$/);
+  const words = t.match(/^([a-z]{3,9})\.?,?\s+(20\d\d)$/i);
+  const month = slash ? Number(slash[1]) : words ? MONTHS.findIndex((m) => m.startsWith(words[1].toLowerCase())) + 1 : 0;
+  const part = /^20\d\d$/.test(t) ? t : month >= 1 && month <= 12 ? `${(slash || words)[2]}-${String(month).padStart(2, "0")}` : null;
+  if (!part || part > today.slice(0, part.length) || part === limit.slice(0, part.length)) return null;
+  return part > limit.slice(0, part.length);
+}
+
 export function readForm1076(fields, today, firstPage = true) {
   const hits = [];
   const mentions = [];
@@ -333,12 +348,13 @@ export function readForm1076(fields, today, firstPage = true) {
   }
 
   const checked = "When was the last building inspection by a licensed architect, licensed engineer, or any other building inspector?";
-  const inspected = readDate(get(checked) || "");
-  // A year alone is enough unless it is the year the 3-year limit falls in.
-  const year = /^20\d\d$/.test(get(checked) || "") ? Number(get(checked)) - Number(today.slice(0, 4)) : null;
-  const recent = inspected ? inspected >= shiftMonths(today, -36) && inspected <= today : year === null || year === -3 || year > 0 ? null : year > -3;
+  const recent = isRecent(get(checked) || "", today);
   if (recent !== null) {
     add("recent_inspection", recent ? "yes" : "no", checked, "Addendum 1");
+    if (recent) {
+      add("last_inspection", get(checked).trim(), checked, "Addendum 1");
+      yesNo("inspection_findings", "61", "Addendum 2");
+    }
     only("no", "inspection_critical", "no", "61", "Addendum 2");
     if (/^yes$/i.test(get("61") || "")) only("no", "inspection_critical", "yes", "62", "Addendum 2a");
   }

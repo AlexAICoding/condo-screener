@@ -51,6 +51,7 @@ Lines that start with `#` are notes to yourself. The tool ignores them.
 | `limit` | The number in the guide. Leave this line out if there isn't one |
 | `flag_when` | What triggers the flag. Put answers in 'single quotes', such as `'yes'`. Dates look like `'2027-01-04'`. `today`, `year(today)`, `months_ago(36)`, `days_from_now(30)` and `min(a, b)` also work |
 | `show_math` | Numbers to show with the result, such as units ÷ total units. Leave the line out if there aren't any |
+| `show_answers` | Optional. Questions whose answers show with the result, such as the date of the last inspection. Unanswered ones are left out |
 | `flag_level` | See the next table |
 | `explanation` | The plain-English message the user sees |
 | `partial_when` | Optional. The part of `flag_when` that already looks like a problem when the other document it needs wasn't added. It shows as a potential red flag |
@@ -167,7 +168,7 @@ Questions live in `questions.yaml`. Each is written once, and many rules can use
 
 Every question automatically gets a "Don't know" choice.
 
-Add `label: "Total units"`, a short name, to any question that `show_math` uses. The results show it next to the number.
+Add `label: "Total units"`, a short name, to any question that `show_math` or `show_answers` uses. The results show it next to the number or answer.
 
 Add `ask_when` to ask a question only in some cases, such as `ask_when: "unit_styles == 'mix'"`. A question that isn't
 asked doesn't count as unanswered, and a number that isn't asked for counts as 0.

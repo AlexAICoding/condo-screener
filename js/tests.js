@@ -1,7 +1,7 @@
 import { loadAll, loadYaml } from "./data.js";
 import { checkDocumentsOnly, checkUnanswered, runSamples } from "./run-samples.js";
 import { h } from "./dom.js";
-import { coverage, detectType, findAnswers } from "./find.js";
+import { coverage, detectType, findAnswers, isRecent } from "./find.js";
 import { readPdf } from "./pdf.js";
 
 const out = document.getElementById("out");
@@ -36,7 +36,11 @@ async function documentTests(engine) {
     compare(t.file, t.type, doc, t);
   }
   for (const t of tests.wording) compare(t.name, t.type, { pages: [{ number: 1, lines: t.lines, blank: false }], fields: {} }, t);
-  return { count: tests.files.length + tests.wording.length, failures };
+  for (const { text, recent } of tests.inspection_dates) {
+    const got = { true: "yes", false: "no", null: "not used" }[isRecent(text, tests.today)];
+    if (got !== recent) failures.push(`Inspection date "${text}": got "${got}", expected "${recent}"`);
+  }
+  return { count: tests.files.length + tests.wording.length + tests.inspection_dates.length, failures };
 }
 
 try {

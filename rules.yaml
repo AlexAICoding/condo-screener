@@ -1605,6 +1605,7 @@
   applies_when: {}
   questions: ["recent_inspection", "inspection_critical", "inspection_regulatory"]
   flag_when: "inspection_critical == 'yes' or inspection_regulatory == 'yes'"
+  show_answers: ["last_inspection", "inspection_findings"]
   flag_level: "clear"
   explanation: "A recent inspection appears to call for critical repairs or government action. The lender will determine what is needed."
   lender_may_request:
@@ -1623,6 +1624,7 @@
   applies_when: {}
   questions: ["recent_inspection"]
   flag_when: "recent_inspection == 'yes'"
+  show_answers: ["last_inspection", "inspection_findings"]
   flag_level: "note"
   explanation: "The lender must review any structural or mechanical inspection from the last 3 years."
   lender_may_request:
