@@ -34,6 +34,7 @@ usual_answers:
   budget_end: "2026-12-31"
   budget_shows_both: "yes"
   budget_adopted: "adopted"
+  budget_reserve_line: "yes"
   budget_dues_income: 240000
   budget_reserves: 36000
   budget_funds_deductibles: "yes"
@@ -346,6 +347,13 @@ projects:
     answers: {budget_reserves: 24000, study_recommended: 24000, study_highest_recommended: 24000, study_baseline: "no", application_date: "2026-12-20"}
     expect: {Fannie: ["established", "no flags"], Freddie: ["established", "no flags"]}
     triggers: {Fannie: [], Freddie: ["freddie-reserves-change-coming"]}
+  - name: "No reserve line, amount not known"
+    answers: {budget_reserve_line: "no", budget_reserves: null}
+    expect: {Fannie: ["established", "needs info"], Freddie: ["established", "needs info"]}
+  - name: "No reserve line and no reserves"
+    answers: {budget_reserve_line: "no", budget_reserves: 0, reserve_study: "no", application_date: "2026-12-20"}
+    expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}
+    triggers: {Fannie: ["both-budget-no-reserve-line", "fannie-reserves-10-low"], Freddie: ["both-budget-no-reserve-line", "freddie-reserves-10-low"]}
   - name: "8% reserves, no study"
     answers: {budget_reserves: 19200, reserve_study: "no", application_date: "2026-12-20"}
     expect: {Fannie: ["established", "clear"], Freddie: ["established", "clear"]}

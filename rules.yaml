@@ -428,6 +428,25 @@
   request_from: ["HOA", "Management company"]
   owner_checked: "no"
 
+- id: "both-budget-no-reserve-line"
+  agency: "Both"
+  topic: "Reserves"
+  guide_section: "Fannie B4-2.2-01; Freddie 5701.5(b) and 5701.6(c)"
+  effective_date: "2026-08-05"
+  applies_when: {}
+  questions: ["budget_reserve_line", "budget_reserves"]
+  flag_when: "budget_reserve_line == 'no' and budget_reserves == 0"
+  flag_level: "potential"
+  explanation: "The budget doesn't appear to have a line for reserves. The guides look for at least 10% of dues income going into reserves each year (15% for Freddie Mac applications from January 4, 2027). A recent reserve study may make up for it."
+  partial_when: "budget_reserve_line == 'no'"
+  partial_explanation: "The budget doesn't appear to have a line for reserves. The guides look for at least 10% of dues income going into reserves each year (15% for Freddie Mac applications from January 4, 2027). A recent reserve study may make up for it."
+  lender_may_request:
+    - "A budget that shows the yearly reserve contribution"
+    - "The current reserve study"
+    - "The latest reserve account statement"
+  request_from: ["HOA", "Management company"]
+  owner_checked: "no"
+
 - id: "fannie-reserves-10-low"
   agency: "Fannie"
   topic: "Reserves"

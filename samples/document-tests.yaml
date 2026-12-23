@@ -25,12 +25,12 @@ files:
     unclear: []
   - file: "sample-budget.pdf"
     type: "budget"
-    found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes", "budget_adopted=adopted", "budget_dues_income=240000", "budget_total_income=241200", "budget_reserves=36000"]
+    found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes", "budget_adopted=adopted", "budget_dues_income=240000", "budget_total_income=241200", "budget_reserves=36000", "budget_reserve_line=yes"]
     unclear: []
   # Two fiscal years side by side.
   - file: "sample-budget-two-years.pdf"
     type: "budget"
-    found: ["budget_period=fiscal year", "budget_start=2026-07-01", "budget_end=2027-06-30", "budget_shows_both=yes", "budget_adopted=proposed or draft", "budget_dues_income=240000", "budget_total_income=241000", "budget_reserves=24000"]
+    found: ["budget_period=fiscal year", "budget_start=2026-07-01", "budget_end=2027-06-30", "budget_shows_both=yes", "budget_adopted=proposed or draft", "budget_dues_income=240000", "budget_total_income=241000", "budget_reserves=24000", "budget_reserve_line=yes"]
     unclear: []
   # Five columns side by side. Only the 2026 budget counts, and the 2026 reserve amount is blank.
   - file: "sample-budget-columns.pdf"
@@ -40,8 +40,13 @@ files:
   # Two budgets for the same year, so the user picks.
   - file: "sample-budget-two-versions.pdf"
     type: "budget"
-    found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes"]
+    found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes", "budget_reserve_line=yes"]
     unclear: ["budget_dues_income", "budget_total_income", "budget_reserves"]
+  # Dues are called maintenance, an operating assessment may or may not be regular dues, and nothing mentions reserves.
+  - file: "sample-budget-no-reserves.pdf"
+    type: "budget"
+    found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes", "budget_total_income=545000", "budget_reserve_line=no"]
+    unclear: ["budget_dues_income"]
   - file: "sample-insurance.pdf"
     type: "insurance"
     found: ["master_policy_start=2026-06-01", "master_policy_end=2027-06-01", "master_coverage=20000000", "replacement_proof=GRC or ERC", "special_form=yes", "largest_deductible=25000", "unit_deductible=10000", "liability_separation=yes", "liability_limit=1000000", "fidelity_amount=50000"]
@@ -68,10 +73,35 @@ wording:
     lines: ["There are no special assessments.", "This budget has not been approved by the board."]
     found: []
     unclear: []
+  - name: "Maintenance as income, and as a cost"
+    type: "budget"
+    lines: ["2026 Budget", "INCOME", "Maintenance fees   $90,000", "Total income   $90,000", "EXPENSES", "Maintenance   $20,000", "Reserve contribution   $9,000", "Total expenses   $90,000"]
+    found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes", "budget_dues_income=90000", "budget_total_income=90000", "budget_reserves=9000", "budget_reserve_line=yes"]
+    unclear: []
+  - name: "Maintenance that is only a cost"
+    type: "budget"
+    lines: ["2026 Budget", "Laundry   $5,000", "Total income   $5,000", "Maintenance   $20,000", "Total expenses   $20,000"]
+    found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes", "budget_total_income=5000", "budget_reserve_line=no"]
+    unclear: []
+  - name: "Expenses listed first"
+    type: "budget"
+    lines: ["2026 Budget", "Expenses", "Maintenance   $20,000", "Total expenses   $20,000", "Income", "Unit maintenance   $25,000", "Total income   $25,000"]
+    found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes", "budget_dues_income=25000", "budget_total_income=25000", "budget_reserve_line=no"]
+    unclear: []
+  - name: "An operating assessment that is the only dues"
+    type: "budget"
+    lines: ["2026 Budget", "Income", "Operating assessments   $80,000", "Total income   $80,000", "Total expenses   $80,000", "Transfer to replacement fund   See note"]
+    found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes", "budget_dues_income=80000", "budget_total_income=80000"]
+    unclear: []
+  - name: "Reserves not judged without a complete budget"
+    type: "budget"
+    lines: ["2026 Budget", "Income", "Maintenance – Residential Units   $80,000", "Total income   $80,000"]
+    found: ["budget_year=2026", "budget_period=calendar year", "budget_dues_income=80000", "budget_total_income=80000"]
+    unclear: []
   - name: "A monthly amount is not a yearly one"
     type: "budget"
     lines: ["Monthly reserve contribution   $3,000", "Annual reserve contribution   $36,000"]
-    found: ["budget_reserves=36000"]
+    found: ["budget_reserves=36000", "budget_reserve_line=yes"]
     unclear: []
   - name: "Percentages and dates are not amounts"
     type: "insurance"

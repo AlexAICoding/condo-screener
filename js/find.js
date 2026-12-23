@@ -45,6 +45,9 @@ function numbers(text, money) {
 // ---------- Search patterns ----------
 // "before" is the wording that comes ahead of a number or date. "says" fills in a fixed answer when the wording appears.
 
+// Income that may or may not be part of regular dues. It is never an answer by itself.
+const MORE_DUES = "more_dues";
+
 const PATTERNS = {
   questionnaire: [
     { id: "total_units", kind: "number", before: /total (?:number of )?units(?: in (?:the )?(?:entire )?(?:project|association|community))?(?!\s*(?:sold|under|owned|rented|being|to\b|planned|leased))/i },
@@ -59,6 +62,9 @@ const PATTERNS = {
   ],
   budget: [
     { id: "budget_dues_income", kind: "money", yearly: true, before: /^(?:\d+\s+)?(?:total |regular |annual |hoa |owner |member |unit |association )*(?:assessments?|dues|maintenance fees|common charges)(?: income| revenue| fees)?(?=\s*(?:[.:$\d]|$))/i },
+    // In the expenses, "maintenance" is a cost. These two only count among the income lines.
+    { id: "budget_dues_income", kind: "money", yearly: true, income: true, before: /^(?:\d+\s+)?(?:(?:residential|unit|owner|member|homeowner|common|regular|annual|hoa)s? )*maintenance(?! fees\s*(?:[.:$\d]|$))(?: (?:fees?|charges?|income|assessments?|dues))*(?:\s*[-–—:(]+\s*(?:residential|unit|owner|homeowner|member)s?(?: units?| owners?)?\)?)?(?=\s*(?:[.:$\d]|$))/i },
+    { id: MORE_DUES, kind: "money", yearly: true, income: true, before: /^(?:\d+\s+)?(?:(?:operating|commercial)(?: units?)? (?:assessments?|maintenance|dues)|(?:maintenance|assessments?|dues)\s*[-–—:(]+\s*commercial(?: units?)?\)?)(?: income| fees?| charges?)?(?=\s*(?:[.:$\d]|$))/i },
     { id: "budget_reserves", kind: "money", yearly: true, before: /(?:reserve (?:contributions?|funding|transfers?|allocation|deposits?)|(?:transfers?|contributions?) to (?:the )?reserves?(?: fund)?|^(?:\d+\s+)?replacement reserves?)/i },
     { id: "budget_total_income", kind: "money", yearly: true, before: /total (?:operating )?(?:income|revenues?)/i },
     { id: "budget_adopted", says: "proposed or draft", when: /\b(?:proposed|draft)\b(?=.*budget)|budget.*\b(?:proposed|draft)\b/i },
@@ -99,9 +105,53 @@ const MONTHLY = /\bmonthly\b|\bper month\b|\/\s?mo\b/i;
 
 const dollars = (n) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
+// The lines of a budget that list income: under an income heading, or above the total when there are no headings.
+function incomeLines(pages) {
+  const all = pages.flatMap((p) => p.lines.map((text, i) => ({ text: text.trim(), key: `${p.number}/${i}` })));
+  const heading = (word) => new RegExp(`^(?:(?:operating|annual|budgeted|total|hoa|association) )?(?:${word})(?: \\(?continued\\)?)?:?(?:\\s{2,}.*)?$`, "i");
+  const [starts, stops] = [heading("income|revenues?|receipts"), heading("expenses?|expenditures?|costs|disbursements")];
+  const total = /^total .*(?:income|revenues?|receipts)/i;
+  const headed = all.some((l) => starts.test(l.text) && !total.test(l.text));
+  const out = new Set();
+  let inside = !headed;
+  for (const { text, key } of all) {
+    if (total.test(text) || stops.test(text) || /^total .*(?:expenses?|expenditures?)/i.test(text)) inside = false;
+    else if (starts.test(text)) inside = true;
+    else if (inside) out.add(key);
+  }
+  return out;
+}
+
+// "Operating assessment" and commercial dues may or may not be regular dues. Next to other dues, the user picks. Alone, they are the dues.
+function addMoreDues(hits) {
+  const more = hits.filter((h) => h.id === MORE_DUES && h.value > 0);
+  const dues = hits.filter((h) => h.id === "budget_dues_income");
+  const rest = hits.filter((h) => h.id !== MORE_DUES);
+  if (!more.length) return rest;
+  if (!dues.length) return [...rest, ...more.map((h) => ({ ...h, id: "budget_dues_income" }))];
+  const names = [...new Set(more.map((h) => `“${h.name}”`))].join(" and ");
+  const caution = `The budget also lists ${names}. Pick whether it counts as regular dues.`;
+  dues.forEach((h) => Object.assign(h, { caution, confirm: true }));
+  // Only add them up when every row has one clear amount.
+  if (dues.length > 1 || new Set(more.map((h) => h.name)).size < more.length) return rest;
+  const [base] = dues;
+  return [...rest, { ...base, value: Math.round((base.value + more.reduce((sum, h) => sum + h.value, 0)) * 100) / 100, quote: [base, ...more].map((h) => `${h.name} ${dollars(h.value)}`).join(" plus ") }];
+}
+
+// Whether the budget has any line for reserves. "No" needs a complete budget that never mentions them.
+const RESERVES = /reserve|(?:replacement|sinking|capital) funds?\b|capital (?:improvement|replacement|contribution)/i;
+function reserveLine(pages, hits) {
+  const line = hits.find((h) => h.id === "budget_reserves");
+  if (line) return [{ id: "budget_reserve_line", value: "yes", quote: line.name || line.quote, page: line.page }];
+  const complete = hits.some((h) => h.id === "budget_shows_both") && !pages.some((p) => p.blank);
+  if (!complete || pages.some((p) => p.lines.some((l) => RESERVES.test(l)))) return [];
+  return [{ id: "budget_reserve_line", value: "no", quote: "No line mentions reserves", page: hits.find((h) => h.id === "budget_shows_both").page }];
+}
+
 // "columns" says which column each amount is in, for budgets that show several years side by side.
 function search(pages, patterns, columns, mentions = []) {
   const hits = [];
+  const income = columns && incomeLines(pages);
   for (const { number: page, lines } of pages) {
     for (const [i, line] of lines.entries()) {
       for (const p of patterns) {
@@ -111,7 +161,7 @@ function search(pages, patterns, columns, mentions = []) {
           continue;
         }
         const m = line.match(p.before);
-        if (!m) continue;
+        if (!m || (p.income && !income?.has(`${page}/${i}`))) continue;
         // The questions ask for yearly amounts, so a monthly one would be wrong.
         if (p.yearly && MONTHLY.test(line)) continue;
         const rest = line.slice(m.index + m[0].length);
@@ -124,17 +174,17 @@ function search(pages, patterns, columns, mentions = []) {
         if (table) {
           const same = new Set(table.amounts.map((a) => a.column.text)).size < table.amounts.length;
           const quote = (a) => `${name} ${dollars(a.value)}, in the ${a.column.text} column${same ? `, amount ${table.amounts.indexOf(a) + 1} of ${table.amounts.length} on the row` : ""}`;
-          if (table.use) hits.push({ id: p.id, value: table.use.value, quote: quote(table.use), page, caution: p.caution, confirm: p.confirm });
+          if (table.use) hits.push({ id: p.id, name, value: table.use.value, quote: quote(table.use), page, caution: p.caution, confirm: p.confirm });
           else if (table.right) mentions.push(`“${name}” has no amount the tool can use in the ${table.right.text} column. Amounts for other years weren't used.`);
-          else table.amounts.forEach((a) => hits.push({ id: p.id, value: a.value, quote: quote(a), page, caution: several, confirm: true }));
+          else table.amounts.forEach((a) => hits.push({ id: p.id, name, value: a.value, quote: quote(a), page, caution: several, confirm: true }));
           continue;
         }
         if (p.yearly && new Set(values).size > 1) {
-          values.forEach((value, n) => hits.push({ id: p.id, value, quote: `${name} ${dollars(value)}, amount ${n + 1} of ${values.length} on the row`, page, caution: several, confirm: true }));
+          values.forEach((value, n) => hits.push({ id: p.id, name, value, quote: `${name} ${dollars(value)}, amount ${n + 1} of ${values.length} on the row`, page, caution: several, confirm: true }));
           continue;
         }
         // Quote only the matched wording and what follows it, so nearby names aren't copied.
-        for (const value of values) hits.push({ id: p.id, value, quote: quoteOf(line.slice(m.index)), page, caution: p.caution, confirm: p.confirm });
+        for (const value of values) hits.push({ id: p.id, name, value, quote: quoteOf(line.slice(m.index)), page, caution: p.caution, confirm: p.confirm });
       }
     }
   }
@@ -428,6 +478,10 @@ export function findAnswers(type, { pages, fields }, today) {
     const years = extra.filter((h) => ["budget_year", "budget_start", "budget_end"].includes(h.id)).map((h) => Number(String(h.value).slice(0, 4)));
     const columns = type === "budget" ? readColumns(pages, new Set(extra.filter((h) => h.id === "budget_year").map((h) => h.value)).size > 1 ? [] : years) : null;
     hits = [...extra, ...search(pages, PATTERNS[type], columns, mentions)];
+    if (type === "budget") {
+      hits = addMoreDues(hits);
+      hits.push(...reserveLine(pages, hits));
+    }
     if (isForm) {
       hits.push({ id: "form_type", value: "Form 1076", quote: "Form 1076", page: 1 });
       mentions.push(flat && !flat.unread.length && pages.some(officialPage)
@@ -461,7 +515,7 @@ export function findAnswers(type, { pages, fields }, today) {
 export function coverage({ type, isForm }, questions) {
   if (isForm) return [...questions.filter((q) => q.form_1076_line).map((q) => q.id), "form_type", "form_dated", "form_addendum", "special_assessments"];
   return [...new Set([
-    ...PATTERNS[type].filter((p) => !p.confirm).map((p) => p.id),
+    ...PATTERNS[type].filter((p) => !p.confirm && p.id !== MORE_DUES).map((p) => p.id),
     ...{ questionnaire: [], budget: ["budget_period", "budget_year", "budget_start", "budget_end", "budget_shows_both"], study: ["reserve_study"], insurance: ["replacement_proof", "master_policy_start", "master_policy_end"], flood: ["flood_policy"] }[type],
   ])];
 }

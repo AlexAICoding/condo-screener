@@ -300,6 +300,13 @@
   choices: ["adopted", "proposed or draft"]
   form_1076_line: ""
 
+- id: "budget_reserve_line"
+  section: "Budget"
+  text: "Does the budget have a line for reserves?"
+  help: "Look for replacement reserves or a reserve contribution."
+  answer_type: "yes_no"
+  form_1076_line: ""
+
 - id: "budget_dues_income"
   section: "Budget"
   text: "How much HOA dues income does the budget show for the year?"

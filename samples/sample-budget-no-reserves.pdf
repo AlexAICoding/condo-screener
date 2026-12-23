@@ -1,0 +1,61 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [4 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1403 >>
+stream
+BT
+/F1 8 Tf 1 0 0 1 40.0 750.0 Tm (Made-up sample. Not a real project.) Tj
+/F1 14 Tf 1 0 0 1 40.0 730.0 Tm (2026 Operating Budget) Tj
+/F1 9 Tf 1 0 0 1 400.0 700.0 Tm (2025) Tj
+/F1 9 Tf 1 0 0 1 520.0 700.0 Tm (2026) Tj
+/F1 9 Tf 1 0 0 1 390.0 687.0 Tm (Actual) Tj
+/F1 9 Tf 1 0 0 1 510.0 687.0 Tm (Budget) Tj
+/F1 9 Tf 1 0 0 1 40.0 666.0 Tm (INCOME) Tj
+/F1 9 Tf 1 0 0 1 40.0 648.0 Tm (Maintenance - Residential Units) Tj
+/F1 9 Tf 1 0 0 1 382.5 648.0 Tm ($470,000) Tj
+/F1 9 Tf 1 0 0 1 502.5 648.0 Tm ($480,000) Tj
+/F1 9 Tf 1 0 0 1 40.0 630.0 Tm (Operating Assessment) Tj
+/F1 9 Tf 1 0 0 1 392.5 630.0 Tm (45,000) Tj
+/F1 9 Tf 1 0 0 1 512.5 630.0 Tm (50,000) Tj
+/F1 9 Tf 1 0 0 1 40.0 612.0 Tm (Laundry) Tj
+/F1 9 Tf 1 0 0 1 392.5 612.0 Tm (14,000) Tj
+/F1 9 Tf 1 0 0 1 512.5 612.0 Tm (15,000) Tj
+/F1 9 Tf 1 0 0 1 40.0 594.0 Tm (Total Income) Tj
+/F1 9 Tf 1 0 0 1 382.5 594.0 Tm ($529,000) Tj
+/F1 9 Tf 1 0 0 1 502.5 594.0 Tm ($545,000) Tj
+/F1 9 Tf 1 0 0 1 40.0 576.0 Tm (EXPENSES) Tj
+/F1 9 Tf 1 0 0 1 40.0 558.0 Tm (Repairs and maintenance) Tj
+/F1 9 Tf 1 0 0 1 387.5 558.0 Tm (210,000) Tj
+/F1 9 Tf 1 0 0 1 507.5 558.0 Tm (225,000) Tj
+/F1 9 Tf 1 0 0 1 40.0 540.0 Tm (Insurance) Tj
+/F1 9 Tf 1 0 0 1 387.5 540.0 Tm (290,000) Tj
+/F1 9 Tf 1 0 0 1 507.5 540.0 Tm (318,000) Tj
+/F1 9 Tf 1 0 0 1 40.0 522.0 Tm (Total Expenses) Tj
+/F1 9 Tf 1 0 0 1 382.5 522.0 Tm ($500,000) Tj
+/F1 9 Tf 1 0 0 1 502.5 522.0 Tm ($543,000) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000311 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+1766
+%%EOF
