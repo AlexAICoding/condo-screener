@@ -2,6 +2,7 @@
 // Anything it isn't sure about is left for the user.
 import { shiftMonths } from "./expression.js";
 import { BOXES, FOOTER } from "./form-1076-map.js";
+import { readColumns } from "./columns.js";
 
 export const DOCUMENTS = [
   { type: "questionnaire", name: "Condo questionnaire" },
@@ -96,10 +97,13 @@ const quoteOf = (line) => {
 const DENIED = /\b(?:no|not|none|never|without|exclud\w*|n\/a|to be|will be|pending|subject to|if)\b/i;
 const MONTHLY = /\bmonthly\b|\bper month\b|\/\s?mo\b/i;
 
-function search(pages, patterns) {
+const dollars = (n) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+
+// "columns" says which column each amount is in, for budgets that show several years side by side.
+function search(pages, patterns, columns, mentions = []) {
   const hits = [];
   for (const { number: page, lines } of pages) {
-    for (const line of lines) {
+    for (const [i, line] of lines.entries()) {
       for (const p of patterns) {
         if (p.says) {
           const m = line.match(p.when);
@@ -114,6 +118,21 @@ function search(pages, patterns) {
         const values = p.kind === "date"
           ? (rest.match(new RegExp(DATE, "gi")) || []).map(readDate).filter(Boolean)
           : numbers(rest, p.kind === "money").filter((n) => p.kind === "money" || Number.isInteger(n));
+        const name = quoteOf(m[0].trim());
+        const several = "Pick the one for the budget year.";
+        const table = p.yearly && columns?.get(page)?.[i];
+        if (table) {
+          const same = new Set(table.amounts.map((a) => a.column.text)).size < table.amounts.length;
+          const quote = (a) => `${name} ${dollars(a.value)}, in the ${a.column.text} column${same ? `, amount ${table.amounts.indexOf(a) + 1} of ${table.amounts.length} on the row` : ""}`;
+          if (table.use) hits.push({ id: p.id, value: table.use.value, quote: quote(table.use), page, caution: p.caution, confirm: p.confirm });
+          else if (table.right) mentions.push(`“${name}” has no amount the tool can use in the ${table.right.text} column. Amounts for other years weren't used.`);
+          else table.amounts.forEach((a) => hits.push({ id: p.id, value: a.value, quote: quote(a), page, caution: several, confirm: true }));
+          continue;
+        }
+        if (p.yearly && new Set(values).size > 1) {
+          values.forEach((value, n) => hits.push({ id: p.id, value, quote: `${name} ${dollars(value)}, amount ${n + 1} of ${values.length} on the row`, page, caution: several, confirm: true }));
+          continue;
+        }
         // Quote only the matched wording and what follows it, so nearby names aren't copied.
         for (const value of values) hits.push({ id: p.id, value, quote: quoteOf(line.slice(m.index)), page, caution: p.caution, confirm: p.confirm });
       }
@@ -404,7 +423,11 @@ export function findAnswers(type, { pages, fields }, today) {
     if (flat && !flat.ticks) mentions.push("The check marks on this copy couldn't be read. Only the typed answers were used.");
     if (flat?.unread.length) mentions.push(`Page ${flat.unread.join(", ")} doesn't line up with the official form, so its answers weren't read.`);
   } else {
-    hits = [...EXTRA[type](pages), ...search(pages, PATTERNS[type])];
+    const extra = EXTRA[type](pages);
+    // The years the budget says it covers, from its title or its dates.
+    const years = extra.filter((h) => ["budget_year", "budget_start", "budget_end"].includes(h.id)).map((h) => Number(String(h.value).slice(0, 4)));
+    const columns = type === "budget" ? readColumns(pages, new Set(extra.filter((h) => h.id === "budget_year").map((h) => h.value)).size > 1 ? [] : years) : null;
+    hits = [...extra, ...search(pages, PATTERNS[type], columns, mentions)];
     if (isForm) {
       hits.push({ id: "form_type", value: "Form 1076", quote: "Form 1076", page: 1 });
       mentions.push(flat && !flat.unread.length && pages.some(officialPage)

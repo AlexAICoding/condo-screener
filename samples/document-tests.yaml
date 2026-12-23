@@ -27,9 +27,20 @@ files:
     type: "budget"
     found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes", "budget_adopted=adopted", "budget_dues_income=240000", "budget_total_income=241200", "budget_reserves=36000"]
     unclear: []
-  - file: "sample-budget-unclear.pdf"
+  # Two fiscal years side by side.
+  - file: "sample-budget-two-years.pdf"
     type: "budget"
-    found: ["budget_period=fiscal year", "budget_start=2026-07-01", "budget_end=2027-06-30", "budget_shows_both=yes", "budget_adopted=proposed or draft"]
+    found: ["budget_period=fiscal year", "budget_start=2026-07-01", "budget_end=2027-06-30", "budget_shows_both=yes", "budget_adopted=proposed or draft", "budget_dues_income=240000", "budget_total_income=241000", "budget_reserves=24000"]
+    unclear: []
+  # Five columns side by side. Only the 2026 budget counts, and the 2026 reserve amount is blank.
+  - file: "sample-budget-columns.pdf"
+    type: "budget"
+    found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes", "budget_dues_income=612000", "budget_total_income=655500"]
+    unclear: []
+  # Two budgets for the same year, so the user picks.
+  - file: "sample-budget-two-versions.pdf"
+    type: "budget"
+    found: ["budget_year=2026", "budget_period=calendar year", "budget_shows_both=yes"]
     unclear: ["budget_dues_income", "budget_total_income", "budget_reserves"]
   - file: "sample-insurance.pdf"
     type: "insurance"
@@ -125,3 +136,26 @@ inspection_dates:
   - {text: "N/A", recent: "not used"}
   - {text: "Unknown 2025", recent: "not used"}
   - {text: "", recent: "not used"}
+
+# Budgets with several columns: the years in the title, the column headings, and the one to use. "ask" means the user picks.
+budget_columns:
+  - {years: [2026], headings: ["2020 Audited", "2021 Audited", "2022 Budget", "2022 12 Mo Forecast", "2026 Budget"], use: "2026 Budget"}
+  - {years: [2026], headings: ["2025 Actual", "2025 Budget", "2026 Proposed", "Variance"], use: "2026 Proposed"}
+  - {years: [], headings: ["2025 Budget", "2026 Budget"], use: "2026 Budget"}
+  - {years: [], headings: ["2025", "2026"], use: "ask"}
+  - {years: [2026], headings: ["2025", "2026"], use: "2026"}
+  - {years: [2026], headings: ["Budget", "Actual", "Over/Under"], use: "Budget"}
+  - {years: [2026], headings: ["Monthly", "Annual"], use: "Annual"}
+  - {years: [2026], headings: ["2026 Monthly Budget", "2026 Annual Budget"], use: "2026 Annual Budget"}
+  - {years: [2026], headings: ["2026 Projected", "2026 Budget"], use: "2026 Budget"}
+  - {years: [2026], headings: ["2025 Annual", "Annual"], use: "ask"}
+  - {years: [2026], headings: ["2025 Budget", "Proposed"], use: "ask"}
+  - {years: [2026], headings: ["2026 Budget", "2026 Proposed"], use: "ask"}
+  - {years: [2027], headings: ["2025 Budget", "2026 Budget"], use: "ask"}
+  - {years: [2026, 2027], headings: ["2026 Budget", "2027 Budget"], use: "ask"}
+  - {years: [2026, 2027], headings: ["2025-2026 Budget", "2026-2027 Budget"], use: "2026-2027 Budget"}
+  - {years: [2026], headings: ["Jan", "Feb", "Mar", "Total"], use: "Total"}
+  - {years: [], headings: ["2025 Budget", "2026 Actual"], use: "ask"}
+  - {years: [2026], headings: ["2026 Budget", "% of total"], use: "2026 Budget"}
+  - {years: [2026, 2027], headings: ["2025-26", "2026-27"], use: "2026-27"}
+  - {years: [2026, 2027], headings: ["2026-27 Budget", "2027-28 Budget"], use: "2026-27 Budget"}

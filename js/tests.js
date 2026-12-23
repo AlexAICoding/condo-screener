@@ -2,6 +2,7 @@ import { loadAll, loadYaml } from "./data.js";
 import { checkDocumentsOnly, checkUnanswered, runSamples } from "./run-samples.js";
 import { h } from "./dom.js";
 import { coverage, detectType, findAnswers, isRecent } from "./find.js";
+import { budgetColumn } from "./columns.js";
 import { readPdf } from "./pdf.js";
 
 const out = document.getElementById("out");
@@ -40,7 +41,11 @@ async function documentTests(engine) {
     const got = { true: "yes", false: "no", null: "not used" }[isRecent(text, tests.today)];
     if (got !== recent) failures.push(`Inspection date "${text}": got "${got}", expected "${recent}"`);
   }
-  return { count: tests.files.length + tests.wording.length + tests.inspection_dates.length, failures };
+  for (const { years, headings, use } of tests.budget_columns) {
+    const got = budgetColumn(headings.map((text) => ({ text })), years)?.text || "ask";
+    if (got !== use) failures.push(`Budget columns [${headings.join(", ")}]: used "${got}", expected "${use}"`);
+  }
+  return { count: tests.files.length + tests.wording.length + tests.inspection_dates.length + tests.budget_columns.length, failures };
 }
 
 try {

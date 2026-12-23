@@ -26,7 +26,8 @@ export async function readPdf(file) {
     for (let n = 1; n <= doc.numPages; n++) {
       const page = await doc.getPage(n);
       const { items } = await page.getTextContent();
-      const lines = toLines(items);
+      const rows = toRows(items);
+      const lines = rows.map(rowText);
       let filled = 0;
       for (const a of await page.getAnnotations()) {
         if (!a.fieldName) continue;
@@ -35,7 +36,7 @@ export async function readPdf(file) {
         fields[a.fieldName] = { value: value.trim(), page: n };
         filled++;
       }
-      pages.push({ number: n, lines, pieces: toPieces(items), blank: lines.join("").replace(/\s/g, "").length < 15 && !filled });
+      pages.push({ number: n, lines, rows, pieces: toPieces(items), blank: lines.join("").replace(/\s/g, "").length < 15 && !filled });
       page.cleanup();
     }
     return { pages, fields };
@@ -49,7 +50,7 @@ export const toPieces = (items) => items.filter((i) => i.str?.trim())
   .map(({ str, transform, width, height }) => ({ str, x: transform[4], y: transform[5], width, size: height || Math.abs(transform[3]) || 10 }));
 
 // PDF text comes in loose pieces. Put the pieces that sit on the same line back together, left to right.
-export function toLines(items) {
+function toRows(items) {
   const rows = [];
   for (const { str, transform, width, height } of items) {
     if (!str || !str.trim()) continue;
@@ -58,13 +59,15 @@ export function toLines(items) {
     if (!row) rows.push(row = { y, parts: [] });
     row.parts.push({ x, end: x + width, str, size: height || 10 });
   }
-  return rows.sort((a, b) => b.y - a.y).map(({ parts }) => {
-    parts.sort((a, b) => a.x - b.x);
-    let text = "";
-    parts.forEach((p, i) => {
-      const gap = i ? p.x - parts[i - 1].end : 0;
-      text += (gap > p.size * 1.2 ? "   " : gap > p.size * 0.15 ? " " : "") + p.str;
-    });
-    return text.trim();
+  rows.forEach((r) => r.parts.sort((a, b) => a.x - b.x));
+  return rows.sort((a, b) => b.y - a.y);
+}
+
+function rowText({ parts }) {
+  let text = "";
+  parts.forEach((p, i) => {
+    const gap = i ? p.x - parts[i - 1].end : 0;
+    text += (gap > p.size * 1.2 ? "   " : gap > p.size * 0.15 ? " " : "") + p.str;
   });
+  return text.trim();
 }
